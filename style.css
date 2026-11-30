@@ -843,3 +843,151 @@ section {
 
 
 
+/* Smooth button animations */
+.login-btn,
+.register-btn,
+.get-started-btn,
+.how-it-works-btn,
+.cta-login,
+.cta-register,
+.contact-button {
+    transition: transform 0.3s ease,
+                background-color 0.3s ease;
+}
+
+/* Button hover effect */
+.login-btn:hover,
+.register-btn:hover,
+.get-started-btn:hover,
+.how-it-works-btn:hover,
+.cta-login:hover,
+.cta-register:hover,
+.contact-button:hover {
+    transform: translateY(-3px);
+}
+
+/* Registration button hover */
+.register-btn:hover,
+.get-started-btn:hover,
+.cta-register:hover {
+    background-color: #9cdd00;
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    .login-btn,
+    .register-btn,
+    .get-started-btn,
+    .how-it-works-btn,
+    .cta-login,
+    .cta-register,
+    .contact-button {
+        transition: none;
+    }
+
+    .login-btn:hover,
+    .register-btn:hover,
+    .get-started-btn:hover,
+    .how-it-works-btn:hover,
+    .cta-login:hover,
+    .cta-register:hover,
+    .contact-button:hover {
+        transform: none;
+    }
+}
+
+/* Back to top button */
+#back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+
+    width: 50px;
+    height: 50px;
+
+    background-color: #b6ff00;
+    color: #003b24;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 26px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.3s ease,
+                visibility 0.3s ease,
+                transform 0.3s ease;
+
+    z-index: 200;
+}
+
+/* Display button when scrolling */
+#back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Hover animation */
+#back-to-top:hover {
+    transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #back-to-top {
+        transition: none;
+    }
+
+    #back-to-top:hover {
+        transform: none;
+    }
+}
+
+/* Updated welcome banner */
+.welcome-banner {
+    padding: 28px 35px;
+    margin-bottom: 20px;
+}
+
+.welcome-banner h1 {
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.welcome-description {
+    margin-bottom: 18px;
+}
+
+/* Compact statistics */
+.statistics {
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    padding: 18px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+}
+
+
+/* View all complaints link */
+.view-all-btn {
+    color: #006b3c;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.view-all-btn:hover {
+    text-decoration: underline;
+}
+
+
+

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | GISMA Support</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                <img src="images/log.png" alt="GISMA University">
+            </div>
+
+            <p class="sidebar-label">STUDENT PORTAL</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="active">
+                    ▦ Dashboard
+                </a>
+
+                <a href="#complaints">
+                    ☷ My Complaints
+                </a>
+
+                <a href="#" id="sidebar-new-complaint">
+                    ✎ Submit Complaint
+                </a>
+
+                <a href="#notifications">
+                    ♧ Notifications
+                    <span class="notification-number">2</span>
+                </a>
+
+            
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <a href="index.html">
+                    ← Back to Home
+                </a> 
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <h2>Student Dashboard</h2>
+                    <p>GISMA Student Support Portal</p>
+                </div>
+
+                <div class="student-profile">
+
+                  
+
+                    <div class="student-avatar">ST</div>
+
+                    <div>
+                        <strong>Sarah Thompson</strong>
+                       
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- WELCOME BANNER -->
+            <section class="welcome-banner">
+
+                <div class="welcome-text">
+
+                    <p>WELCOME BACK</p>
+
+                    <h1>Hello, Sarah! 👋</h1>
+
+                    <p class="welcome-description">
+                        We're here to support your academic journey.
+                    </p>
+
+                    <button id="new-complaint-btn">
+                        + Submit New Complaint
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- COMPLAINT STATISTICS -->
+            <section class="statistics">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">☷</div>
+
+                    <p>Total Complaints</p>
+
+                    <h2 id="total-count">0</h2>
+
+                    <span>All submitted requests</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">◷</div>
+
+                    <p>In Progress</p>
+
+                    <h2 id="progress-count">0</h2>
+
+                    <span>Currently being handled</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">✓</div>
+
+                    <p>Resolved</p>
+
+                    <h2 id="resolved-count">0</h2>
+
+                    <span>Successfully completed</span>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="stat-card action-card"
+                    id="action-card"
+                    aria-expanded="false"
+                    aria-controls="action-summary">
+
+                    <div class="stat-icon">!</div>
+
+                    <p>Action Required</p>
+
+                    <h2 id="action-count">0</h2>
+
+                    <span>View what you need to do →</span>
+
+                </button>
+
+            </section>
+
+
+            <!-- AI ACTION SUMMARY -->
+            <section class="action-summary" id="action-summary">
+
+                <div>
+
+                    <h3>✦ AI Action Summary</h3>
+
+                    <p>
+                        Student Finance requires your payment
+                        confirmation to continue processing
+                        complaint GIS-1045.
+                    </p>
+
+                    <strong>Required action:</strong>
+
+                    <p>
+                        Upload a receipt showing the payment date,
+                        amount, and transaction reference.
+                    </p>
+
+                    <small>
+                        Demonstration summary — Gemini integration
+                        will be added later.
+                    </small>
+
+                </div>
+
+                <button id="view-action-complaint">
+                    View Complaint →
+                </button>
+
+            </section>
+
+
+            <!-- COMPLAINTS -->
+            <section class="complaints-section" id="complaints">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Recent Complaints</h2>
+                        <p>Your latest support requests.</p>
+                    </div>
+
+                    <a href="complaints.html" class="view-all-btn">
+    View All Complaints →
+</a>
+
+                </div>
+
+
+              
+
+
+                <!-- TABLE -->
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Subject</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="complaints-body">
+
+                            <!-- JavaScript adds records here -->
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="no-complaints" hidden>
+                    No matching complaints found.
+                </p>
+
+            </section>
+
+
+           
+
+           
+
+        </main>
+
+    </div>
+
+    <script src="dashboard.js"></script>
+
+</body>
+</html>
