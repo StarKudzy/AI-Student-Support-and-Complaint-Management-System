@@ -1,8 +1,9 @@
 // ====================================
-// SAMPLE STUDENT COMPLAINTS
+// SAMPLE COMPLAINT DATA
 // ====================================
 
 const complaints = [
+
     {
         id: "GIS-1045",
         subject: "Tuition Payment Issue",
@@ -10,6 +11,7 @@ const complaints = [
         status: "action",
         date: "24 Nov 2026"
     },
+
     {
         id: "GIS-1044",
         subject: "Student Portal Login",
@@ -17,6 +19,7 @@ const complaints = [
         status: "progress",
         date: "23 Nov 2026"
     },
+
     {
         id: "GIS-1043",
         subject: "Enrollment Documents",
@@ -24,6 +27,7 @@ const complaints = [
         status: "resolved",
         date: "21 Nov 2026"
     },
+
     {
         id: "GIS-1042",
         subject: "Examination Results",
@@ -31,27 +35,29 @@ const complaints = [
         status: "resolved",
         date: "20 Nov 2026"
     }
+
 ];
 
 
 // ====================================
-// SELECT HTML ELEMENTS
+// SELECT ELEMENTS
 // ====================================
 
 const complaintsBody =
     document.getElementById("complaints-body");
 
 const searchInput =
-    document.getElementById("complaint-search");
+    document.getElementById("global-search");
 
-const statusFilter =
-    document.getElementById("status-filter");
+const statCards =
+    document.querySelectorAll(".stat-card");
 
-const actionCard =
-    document.getElementById("action-card");
+const noComplaints =
+    document.getElementById("no-complaints");
 
-const actionSummary =
-    document.getElementById("action-summary");
+
+// Current complaint filter
+let currentFilter = "all";
 
 
 // ====================================
@@ -60,17 +66,33 @@ const actionSummary =
 
 function updateStatistics() {
 
+    const total = complaints.length;
+
+    const progress = complaints.filter(
+        complaint => complaint.status === "progress"
+    ).length;
+
+    const resolved = complaints.filter(
+        complaint => complaint.status === "resolved"
+    ).length;
+
+    const action = complaints.filter(
+        complaint => complaint.status === "action"
+    ).length;
+
+
     document.getElementById("total-count").textContent =
-        complaints.length;
+        total;
 
     document.getElementById("progress-count").textContent =
-        complaints.filter(c => c.status === "progress").length;
+        progress;
 
     document.getElementById("resolved-count").textContent =
-        complaints.filter(c => c.status === "resolved").length;
+        resolved;
 
     document.getElementById("action-count").textContent =
-        complaints.filter(c => c.status === "action").length;
+        action;
+
 }
 
 
@@ -78,33 +100,73 @@ function updateStatistics() {
 // DISPLAY COMPLAINTS
 // ====================================
 
-
-// Display recent complaints
 function displayComplaints() {
+
+    const searchText =
+        searchInput.value.toLowerCase().trim();
 
     complaintsBody.innerHTML = "";
 
-    // Show only the latest three complaints
-    const recentComplaints = complaints.slice(0, 3);
 
-    recentComplaints.forEach((complaint) => {
+    // Filter complaints
+    const filteredComplaints = complaints.filter((complaint) => {
+
+        const matchesStatus =
+            currentFilter === "all" ||
+            complaint.status === currentFilter;
+
+        const matchesSearch =
+            complaint.id.toLowerCase().includes(searchText) ||
+            complaint.subject.toLowerCase().includes(searchText) ||
+            complaint.department.toLowerCase().includes(searchText);
+
+        return matchesStatus && matchesSearch;
+
+    });
+
+
+    // Show or hide empty message
+    noComplaints.hidden =
+        filteredComplaints.length > 0;
+
+
+    // Display matching complaints
+    filteredComplaints.forEach((complaint) => {
 
         const row = document.createElement("tr");
 
+
+        // Status label
         let statusText = "";
 
         if (complaint.status === "action") {
+
             statusText = "Action Required";
+
         } else if (complaint.status === "progress") {
+
             statusText = "In Progress";
+
         } else {
+
             statusText = "Resolved";
+
         }
 
+
         row.innerHTML = `
-            <td class="complaint-id">${complaint.id}</td>
-            <td>${complaint.subject}</td>
-            <td>${complaint.department}</td>
+
+            <td class="complaint-id">
+                ${complaint.id}
+            </td>
+
+            <td>
+                ${complaint.subject}
+            </td>
+
+            <td>
+                ${complaint.department}
+            </td>
 
             <td>
                 <span class="status ${complaint.status}">
@@ -112,25 +174,108 @@ function displayComplaints() {
                 </span>
             </td>
 
-            <td>${complaint.date}</td>
+            <td>
+                ${complaint.date}
+            </td>
 
             <td>
-                <button class="view-btn">
-                    View →
+                <button
+                    type="button"
+                    class="view-btn"
+                    aria-label="View complaint ${complaint.id}">
+                    →
                 </button>
             </td>
+
         `;
 
-        row.addEventListener("click", () => {
-            openComplaint(complaint.id);
+
+        // Clicking View opens the complaint
+        row.querySelector(".view-btn")
+            .addEventListener("click", () => {
+
+                openComplaint(complaint.id);
+
+            });
+
+
+        // Clicking anywhere on the row
+        row.addEventListener("click", (event) => {
+
+            if (!event.target.closest(".view-btn")) {
+
+                openComplaint(complaint.id);
+
+            }
+
         });
 
         complaintsBody.appendChild(row);
+
     });
+
 }
 
+
 // ====================================
-// OPEN COMPLAINT
+// FILTER COMPLAINTS
+// ====================================
+
+function changeFilter(filter) {
+
+    currentFilter = filter;
+
+
+    // Highlight selected card
+    statCards.forEach((card) => {
+
+        const isSelected =
+            card.dataset.filter === filter;
+
+        card.classList.toggle("selected", isSelected);
+
+        card.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+
+    });
+
+
+    // Display filtered complaints
+    displayComplaints();
+
+}
+
+
+// ====================================
+// STATISTICS CARD EVENTS
+// ====================================
+
+statCards.forEach((card) => {
+
+    card.addEventListener("click", () => {
+
+        changeFilter(card.dataset.filter);
+
+    });
+
+});
+
+
+// ====================================
+// SEARCH FUNCTION
+// ====================================
+
+searchInput.addEventListener("input", () => {
+
+    displayComplaints();
+
+});
+
+
+// ====================================
+// OPEN COMPLAINT DETAILS
 // ====================================
 
 function openComplaint(complaintId) {
@@ -143,56 +288,14 @@ function openComplaint(complaintId) {
 
 
 // ====================================
-// SEARCH AND FILTER
+// AI SUPPORT INSIGHTS
 // ====================================
 
-
-
-
-// ====================================
-// ACTION REQUIRED SUMMARY
-// ====================================
-
-function toggleActionSummary() {
-
-    const isVisible = actionSummary.classList.toggle("show");
-
-    actionCard.setAttribute("aria-expanded", String(isVisible));
-}
-
-actionCard.addEventListener("click", toggleActionSummary);
-
-document.getElementById("view-action-complaint")
+document.getElementById("view-action-btn")
     .addEventListener("click", () => {
 
         openComplaint("GIS-1045");
-    });
 
-
-// ====================================
-// NEW COMPLAINT BUTTONS
-// ====================================
-
-function newComplaint() {
-
-    alert(
-        "New Complaint Form\n\n" +
-        "This feature will be connected " +
-        "in the next development stage."
-    );
-}
-
-document.getElementById("new-complaint-btn")
-    .addEventListener("click", newComplaint);
-
-document.getElementById("table-new-complaint")
-    .addEventListener("click", newComplaint);
-
-document.getElementById("sidebar-new-complaint")
-    .addEventListener("click", (event) => {
-
-        event.preventDefault();
-        newComplaint();
     });
 
 
@@ -201,4 +304,5 @@ document.getElementById("sidebar-new-complaint")
 // ====================================
 
 updateStatistics();
-displayComplaints();
+
+changeFilter("all");

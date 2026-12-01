@@ -1,256 +1,336 @@
-//slideshow
-const slides = document.querySelectorAll(".hero-slide");
-const heroTexts = document.querySelectorAll(".hero-text");
-const dots = document.querySelectorAll(".hero-dot");
-console.log("Dots found:", dots.length);
-console.log("Images found:", slides.length);
-console.log("Hero texts found: ", heroTexts.length);
-console.log("Numbers of slides found:",slides.length);
+// ====================================
+// SAMPLE COMPLAINT DATA
+// ====================================
+
+const complaints = [
+    {
+        id: "GIS-1045",
+        subject: "Tuition Payment Issue",
+        department: "Student Finance",
+        status: "action",
+        date: "24 Nov 2026"
+    },
+    {
+        id: "GIS-1044",
+        subject: "Student Portal Login",
+        department: "IT Support",
+        status: "progress",
+        date: "23 Nov 2026"
+    },
+    {
+        id: "GIS-1043",
+        subject: "Enrollment Documents",
+        department: "Registry",
+        status: "resolved",
+        date: "21 Nov 2026"
+    },
+    {
+        id: "GIS-1042",
+        subject: "Examination Results",
+        department: "Examinations",
+        status: "resolved",
+        date: "20 Nov 2026"
+    }
+];
 
 
-let  currentSlide = 0;
+// ====================================
+// SELECT HTML ELEMENTS
+// ====================================
 
-function changeSlide() {
-    slides[currentSlide].classList.remove("active");
-    heroTexts[currentSlide].classList.remove("active");
-    dots[currentSlide].classList.remove("active");
-    currentSlide = (currentSlide + 1) % slides.length;
-    slides[currentSlide].classList.add("active");
-    heroTexts[currentSlide].classList.add("active");
-    dots[currentSlide].classList.add("active");
-    console.log("Current slide:",currentSlide);
+const complaintsBody =
+    document.getElementById("complaints-body");
+
+const searchInput =
+    document.getElementById("global-search");
+
+const statCards =
+    document.querySelectorAll(".stat-card");
+
+const filterButtons =
+    document.querySelectorAll(".filter-btn");
+
+const noComplaints =
+    document.getElementById("no-complaints");
+
+
+// ====================================
+// CURRENT FILTER
+// ====================================
+
+// Start by showing all complaints
+let currentFilter = "all";
+
+
+// ====================================
+// UPDATE STATISTICS
+// ====================================
+
+function updateStatistics() {
+
+    const total = complaints.length;
+
+    const progress = complaints.filter(
+        complaint => complaint.status === "progress"
+    ).length;
+
+    const resolved = complaints.filter(
+        complaint => complaint.status === "resolved"
+    ).length;
+
+    const action = complaints.filter(
+        complaint => complaint.status === "action"
+    ).length;
+
+
+    // Update cards
+    document.getElementById("total-count").textContent = total;
+
+    document.getElementById("progress-count").textContent = progress;
+
+    document.getElementById("resolved-count").textContent = resolved;
+
+    document.getElementById("action-count").textContent = action;
+
+
+    // Update filter buttons
+    document.getElementById("filter-all-count").textContent = total;
+
+    document.getElementById("filter-progress-count").textContent = progress;
+
+    document.getElementById("filter-resolved-count").textContent = resolved;
+
+    document.getElementById("filter-action-count").textContent = action;
 
 }
-setInterval(changeSlide, 5000);
 
 
 // ====================================
-// BACK TO TOP BUTTON
+// DISPLAY COMPLAINTS
 // ====================================
 
-// Select the button
-const backToTop = document.getElementById("back-to-top");
+function displayComplaints() {
 
-// Show the button after scrolling down
-window.addEventListener("scroll", function() {
+    // Read search input
+    const searchText = searchInput.value.toLowerCase().trim();
 
-    if (window.scrollY > 400) {
-        backToTop.classList.add("show");
-    } else {
-        backToTop.classList.remove("show");
-    }
+    // Clear current table
+    complaintsBody.innerHTML = "";
 
-});
 
-// Return to the top when clicked
-backToTop.addEventListener("click", function() {
+    // Filter complaints
+    const filteredComplaints = complaints.filter((complaint) => {
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+        // Check status
+        const matchesStatus =
+            currentFilter === "all" ||
+            complaint.status === currentFilter;
+
+        // Check search
+        const matchesSearch =
+            complaint.id.toLowerCase().includes(searchText) ||
+            complaint.subject.toLowerCase().includes(searchText) ||
+            complaint.department.toLowerCase().includes(searchText);
+
+        return matchesStatus && matchesSearch;
+
     });
 
-});
 
-// ====================================
-// LOGIN AND REGISTRATION
-// ====================================
-
-// Select authentication elements
-const authModal = document.getElementById("auth-modal");
-const authForm = document.getElementById("auth-form");
-const authTitle = document.getElementById("auth-title");
-const authSubmit = document.getElementById("auth-submit");
-const authMessage = document.getElementById("auth-message");
-const registrationFields = document.getElementById("registration-fields");
-
-// Track whether the user selected Login or Register
-let authMode = "login";
-
-// Open the login or registration popup
-function openAuth(mode) {
-
-    authMode = mode;
-
-    authForm.reset();
-    authMessage.textContent = "";
-
-    if (mode === "register") {
-
-        authTitle.textContent = "Student Registration";
-        authSubmit.textContent = "Create Account";
-
-        registrationFields.hidden = false;
-
-        document.getElementById("full-name").required = true;
-        document.getElementById("student-id").required = true;
-
-    } else {
-
-        authTitle.textContent = "Welcome Back";
-        authSubmit.textContent = "Login";
-
-        registrationFields.hidden = true;
-
-        document.getElementById("full-name").required = false;
-        document.getElementById("student-id").required = false;
-    }
-
-    authModal.hidden = false;
-}
+    // Show message if no complaints match
+    noComplaints.hidden = filteredComplaints.length > 0;
 
 
-// ====================================
-// OPEN LOGIN
-// ====================================
+    // Display matching complaints
+    filteredComplaints.forEach((complaint) => {
 
-document.querySelectorAll(".login-btn, .cta-login")
-    .forEach((button) => {
+        const row = document.createElement("tr");
 
-        button.addEventListener("click", function() {
-            openAuth("login");
+        let statusText = "";
+
+        if (complaint.status === "action") {
+            statusText = "Action Required";
+        }
+
+        else if (complaint.status === "progress") {
+            statusText = "In Progress";
+        }
+
+        else {
+            statusText = "Resolved";
+        }
+
+
+        row.innerHTML = `
+            <td class="complaint-id">
+                ${complaint.id}
+            </td>
+
+            <td>
+                ${complaint.subject}
+            </td>
+
+            <td>
+                ${complaint.department}
+            </td>
+
+            <td>
+                <span class="status ${complaint.status}">
+                    ${statusText}
+                </span>
+            </td>
+
+            <td>
+                ${complaint.date}
+            </td>
+
+            <td>
+                <button
+                    type="button"
+                    class="view-btn"
+                    aria-label="View complaint ${complaint.id}">
+                    →
+                </button>
+            </td>
+        `;
+
+
+        // Clicking View opens the complaint
+        row.querySelector(".view-btn").addEventListener("click", () => {
+
+            openComplaint(complaint.id);
+
         });
 
-    });
 
+        // Make entire row clickable
+        row.addEventListener("click", (event) => {
 
-// ====================================
-// OPEN STUDENT REGISTRATION
-// ====================================
-
-document.querySelectorAll(".register-btn, .cta-register")
-    .forEach((button) => {
-
-        button.addEventListener("click", function() {
-            openAuth("register");
-        });
-
-    });
-
-
-// ====================================
-// CLOSE POPUP
-// ====================================
-
-document.querySelector(".close-auth")
-    .addEventListener("click", function() {
-
-        authModal.hidden = true;
-
-    });
-
-
-// Close when clicking outside the form
-authModal.addEventListener("click", function(event) {
-
-    if (event.target === authModal) {
-        authModal.hidden = true;
-    }
-
-});
-
-
-// Close using the Escape key
-document.addEventListener("keydown", function(event) {
-
-    if (event.key === "Escape") {
-        authModal.hidden = true;
-    }
-
-});
-
-
-// ====================================
-// LOGIN FORM SUBMISSION
-// ====================================
-
-authForm.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    if (authMode === "login") {
-
-        // Demonstration login
-        window.location.href = "dashboard.html";
-
-    } else {
-
-        // Registration requires backend integration
-        authMessage.textContent =
-            "Registration preview only. Account creation " +
-            "will be connected to the backend.";
-
-    }
-
-});
-
-
-// ====================================
-// GET STARTED BUTTONS
-// ====================================
-
-document.querySelectorAll(
-    ".get-started-btn, .contact-button"
-).forEach((button) => {
-
-    button.addEventListener("click", function() {
-        openAuth("login");
-    });
-
-});
-
-
-// ====================================
-// HOW IT WORKS BUTTON
-// ====================================
-
-const howItWorksButton =
-    document.querySelector(".how-it-works-btn");
-
-if (howItWorksButton) {
-
-    howItWorksButton.addEventListener("click", function() {
-
-        document.getElementById("how-it-works")
-            .scrollIntoView({
-                behavior: "smooth"
-            });
-
-    });
-
-}
-
-// ====================================
-// SCROLL ANIMATIONS
-// ====================================
-
-const revealElements = document.querySelectorAll(".reveal");
-
-if ("IntersectionObserver" in window) {
-
-    const observer = new IntersectionObserver((entries) => {
-
-        entries.forEach((entry) => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
-                observer.unobserve(entry.target);
-
+            // Avoid handling the View button click twice
+            if (!event.target.closest(".view-btn")) {
+                openComplaint(complaint.id);
             }
 
         });
 
-    }, {
-        threshold: 0.1
-    });
 
-    revealElements.forEach((element) => {
-
-        element.classList.add("animate");
-        observer.observe(element);
+        complaintsBody.appendChild(row);
 
     });
 
 }
+
+
+// ====================================
+// CHANGE FILTER
+// ====================================
+
+function changeFilter(filter) {
+
+    // Save selected filter
+    currentFilter = filter;
+
+
+    // Update statistics card appearance
+    statCards.forEach((card) => {
+
+        const isSelected = card.dataset.filter === filter;
+
+        card.classList.toggle("selected", isSelected);
+
+        card.setAttribute("aria-pressed", String(isSelected));
+
+    });
+
+
+    // Update smaller filter buttons
+    filterButtons.forEach((button) => {
+
+        const isSelected = button.dataset.filter === filter;
+
+        button.classList.toggle("active", isSelected);
+
+        button.setAttribute("aria-pressed", String(isSelected));
+
+    });
+
+
+    // Update table
+    displayComplaints();
+
+}
+
+
+// ====================================
+// STATISTICS CARD CLICKS
+// ====================================
+
+statCards.forEach((card) => {
+
+    card.addEventListener("click", () => {
+
+        changeFilter(card.dataset.filter);
+
+    });
+
+});
+
+
+// ====================================
+// FILTER BUTTON CLICKS
+// ====================================
+
+filterButtons.forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+        changeFilter(button.dataset.filter);
+
+    });
+
+});
+
+
+// ====================================
+// SEARCH COMPLAINTS
+// ====================================
+
+searchInput.addEventListener("input", () => {
+
+    displayComplaints();
+
+});
+
+
+// ====================================
+// OPEN COMPLAINT
+// ====================================
+
+function openComplaint(complaintId) {
+
+    window.location.href =
+        "complaint-details.html?id=" +
+        encodeURIComponent(complaintId);
+
+}
+
+
+// ====================================
+// AI SUPPORT INSIGHTS
+// ====================================
+
+document.getElementById("view-action-btn")
+    .addEventListener("click", () => {
+
+        openComplaint("GIS-1045");
+
+    });
+
+
+// ====================================
+// INITIALIZE DASHBOARD
+// ====================================
+
+updateStatistics();
+
+changeFilter("all");

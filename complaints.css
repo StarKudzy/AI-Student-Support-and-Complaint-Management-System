@@ -1,0 +1,139 @@
+
+        .complaints-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .complaints-page-header h1 {
+            font-size: 30px;
+            color: #003b24;
+            margin-bottom: 8px;
+        }
+
+        .complaints-page-header p {
+            color: #68776d;
+            font-size: 14px;
+        }
+
+        /* COMPLAINT FILTERS */
+
+        .complaints-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .complaints-toolbar input,
+        .complaints-toolbar select {
+            padding: 14px 16px;
+            border: 1px solid #e2e9e3;
+            border-radius: 10px;
+            background: white;
+            font-size: 14px;
+            color: #243329;
+        }
+
+        .complaints-toolbar input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .complaints-toolbar select {
+            min-width: 165px;
+        }
+
+        /* COMPLAINTS PANEL */
+
+        .complaints-workspace {
+            background: white;
+            border: 1px solid #e2e9e3;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .workspace-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .workspace-heading h2 {
+            font-size: 21px;
+            color: #003b24;
+        }
+
+        .workspace-heading span {
+            font-size: 13px;
+            color: #66766a;
+        }
+
+        /* CLICKABLE COMPLAINTS */
+
+        .complaint-link {
+            color: #00733c;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .complaint-link:hover {
+            text-decoration: underline;
+        }
+
+        .complaint-row {
+            cursor: pointer;
+        }
+
+        .complaint-row:focus-within {
+            background: #f0faec;
+        }
+
+        .complaint-row td {
+            vertical-align: middle;
+        }
+
+        /* EMPTY STATE */
+
+        .complaints-empty {
+            text-align: center;
+            padding: 40px;
+            color: #68776d;
+        }
+
+        .complaints-empty[hidden] {
+            display: none;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 750px) {
+
+            .complaints-page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .complaints-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .complaints-toolbar select {
+                width: 100%;
+            }
+
+            .complaints-workspace {
+                padding: 18px;
+            }
+
+            .complaints-page-header h1 {
+                font-size: 25px;
+            }
+
+        }

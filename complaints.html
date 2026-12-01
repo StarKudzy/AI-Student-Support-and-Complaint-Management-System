@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Complaints | GISMA Student Support</title>
+
+    <!-- Reuse our existing dashboard styling -->
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="complaints.css">
+
+</head>
+
+   
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <img
+                src="images/log.png"
+                alt="GISMA University of Applied Sciences">
+
+            <p>Student Support Portal</p>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a href="complaints.html"
+               class="active"
+               aria-current="page">
+
+                <span class="nav-icon">☷</span>
+                My Complaints
+            </a>
+
+            <a href="submit-complaint.html">
+                <span class="nav-icon">✎</span>
+                Submit Complaint
+            </a>
+
+            <a href="notifications.html">
+                <span class="nav-icon">♧</span>
+                Notifications
+
+                <span class="notification-count">2</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <a href="index.html">
+                ↪ Log Out
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVIGATION -->
+        <header class="topbar">
+
+            <div class="search-container">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="search"
+                    id="global-search"
+                    placeholder="Search support or complaints..."
+                    aria-label="Search complaints">
+
+            </div>
+
+            <div class="topbar-right">
+
+                <a
+                    href="notifications.html"
+                    class="notification-icon"
+                    aria-label="View notifications">
+
+                    ♧
+
+                    <span class="notification-indicator"></span>
+
+                </a>
+
+                <div class="student-account">
+
+                    <div class="student-avatar">ST</div>
+
+                    <div class="student-information">
+                        <strong>Sarah Thompson</strong>
+                        <span>Student</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE HEADER -->
+        <section class="complaints-page-header">
+
+            <div>
+
+                <h1>My Complaints</h1>
+
+                <p>
+                    View, search, and track all your
+                    submitted complaints.
+                </p>
+
+            </div>
+
+            <a
+                href="submit-complaint.html"
+                class="primary-button">
+
+                + New Complaint
+
+            </a>
+
+        </section>
+
+
+        <!-- COMPLAINT WORKSPACE -->
+        <section class="complaints-workspace">
+
+            <div class="workspace-heading">
+
+                <h2>All Complaints</h2>
+
+                <span id="results-count">0 complaints</span>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="complaints-toolbar">
+
+                <input
+                    type="search"
+                    id="complaint-search"
+                    placeholder="Search by ID, subject, or department..."
+                    aria-label="Search complaint records">
+
+                <select
+                    id="status-filter"
+                    aria-label="Filter by complaint status">
+
+                    <option value="all">All Statuses</option>
+                    <option value="action">Action Required</option>
+                    <option value="progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+
+                </select>
+
+                <select
+                    id="department-filter"
+                    aria-label="Filter by department">
+
+                    <option value="all">All Departments</option>
+                    <option value="Student Finance">Student Finance</option>
+                    <option value="IT Support">IT Support</option>
+                    <option value="Registry">Registry</option>
+                    <option value="Examinations">Examinations</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- COMPLAINT TABLE -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Subject</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="complaints-body">
+                        <!-- JavaScript inserts records -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- EMPTY STATE -->
+            <p
+                id="no-complaints"
+                class="complaints-empty"
+                hidden>
+
+                No complaints match your search.
+
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="complaints.js"></script>
+
+</body>
+</html>

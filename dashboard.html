@@ -12,214 +12,221 @@
 
 <body>
 
-    <div class="dashboard-layout">
+<div class="dashboard-layout">
 
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-            <div class="sidebar-logo">
-                <img src="images/log.png" alt="GISMA University">
+        <div class="sidebar-brand">
+
+            <img src="images/log.png"
+                 alt="GISMA University of Applied Sciences">
+
+            <p>Student Support Portal</p>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="dashboard.html" class="active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a href="complaints.html">
+                <span class="nav-icon">☷</span>
+                My Complaints
+            </a>
+
+            <a href="submit-complaint.html">
+                <span class="nav-icon">✎</span>
+                Submit Complaint
+            </a>
+
+            <a href="notifications.html">
+                <span class="nav-icon">♧</span>
+                Notifications
+
+                <span class="notification-count">2</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <a href="index.html">
+                ↪ Log Out
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="topbar">
+
+            <div class="search-container">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="search"
+                    id="global-search"
+                    placeholder="Search support or complaints..."
+                    aria-label="Search complaints">
+
             </div>
 
-            <p class="sidebar-label">STUDENT PORTAL</p>
+            <div class="topbar-right">
 
-            <nav class="sidebar-nav">
+                <a href="notifications.html"
+                   class="notification-icon"
+                   aria-label="Notifications">
 
-                <a href="dashboard.html" class="active">
-                    ▦ Dashboard
+                    ♧
+                    <span class="notification-indicator"></span>
+
                 </a>
 
-                <a href="#complaints">
-                    ☷ My Complaints
-                </a>
-
-                <a href="#" id="sidebar-new-complaint">
-                    ✎ Submit Complaint
-                </a>
-
-                <a href="#notifications">
-                    ♧ Notifications
-                    <span class="notification-number">2</span>
-                </a>
-
-            
-
-            </nav>
-
-            <div class="sidebar-bottom">
-
-                <a href="index.html">
-                    ← Back to Home
-                </a> 
-
-            </div>
-
-        </aside>
-
-
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-
-            <!-- TOP HEADER -->
-            <header class="dashboard-header">
-
-                <div>
-                    <h2>Student Dashboard</h2>
-                    <p>GISMA Student Support Portal</p>
-                </div>
-
-                <div class="student-profile">
-
-                  
+                <div class="student-account">
 
                     <div class="student-avatar">ST</div>
 
-                    <div>
+                    <div class="student-information">
                         <strong>Sarah Thompson</strong>
-                       
+                        <span>Student</span>
                     </div>
 
                 </div>
 
-            </header>
+            </div>
+
+        </header>
 
 
-            <!-- WELCOME BANNER -->
-            <section class="welcome-banner">
+        <!-- SUBMIT COMPLAINT BUTTON -->
+        <section class="dashboard-actions">
 
-                <div class="welcome-text">
+            <a href="submit-complaint.html"
+               class="primary-button">
 
-                    <p>WELCOME BACK</p>
+                <span>＋</span>
+                Submit New Complaint
 
-                    <h1>Hello, Sarah! 👋</h1>
+            </a>
 
-                    <p class="welcome-description">
-                        We're here to support your academic journey.
-                    </p>
-
-                    <button id="new-complaint-btn">
-                        + Submit New Complaint
-                    </button>
-
-                </div>
-
-            </section>
+        </section>
 
 
-            <!-- COMPLAINT STATISTICS -->
-            <section class="statistics">
+        <!-- STATISTICS -->
+        <section class="statistics"
+                 aria-label="Complaint statistics and filters">
 
-                <div class="stat-card">
+            <!-- TOTAL -->
+            <button
+                type="button"
+                class="stat-card selected"
+                data-filter="all"
+                aria-pressed="true">
 
-                    <div class="stat-icon">☷</div>
+                <div class="stat-icon">▤</div>
+
+                <div class="stat-information">
 
                     <p>Total Complaints</p>
 
                     <h2 id="total-count">0</h2>
 
-                    <span>All submitted requests</span>
-
                 </div>
 
-                <div class="stat-card">
+            </button>
 
-                    <div class="stat-icon">◷</div>
+
+            <!-- IN PROGRESS -->
+            <button
+                type="button"
+                class="stat-card"
+                data-filter="progress"
+                aria-pressed="false">
+
+                <div class="stat-icon">◷</div>
+
+                <div class="stat-information">
 
                     <p>In Progress</p>
 
                     <h2 id="progress-count">0</h2>
 
-                    <span>Currently being handled</span>
-
                 </div>
 
-                <div class="stat-card">
+            </button>
 
-                    <div class="stat-icon">✓</div>
+
+            <!-- RESOLVED -->
+            <button
+                type="button"
+                class="stat-card"
+                data-filter="resolved"
+                aria-pressed="false">
+
+                <div class="stat-icon">✓</div>
+
+                <div class="stat-information">
 
                     <p>Resolved</p>
 
                     <h2 id="resolved-count">0</h2>
 
-                    <span>Successfully completed</span>
-
                 </div>
 
-                <button
-                    type="button"
-                    class="stat-card action-card"
-                    id="action-card"
-                    aria-expanded="false"
-                    aria-controls="action-summary">
+            </button>
 
-                    <div class="stat-icon">!</div>
+
+            <!-- ACTION REQUIRED -->
+            <button
+                type="button"
+                class="stat-card action-card"
+                data-filter="action"
+                aria-pressed="false">
+
+                <div class="stat-icon">!</div>
+
+                <div class="stat-information">
 
                     <p>Action Required</p>
 
                     <h2 id="action-count">0</h2>
 
-                    <span>View what you need to do →</span>
-
-                </button>
-
-            </section>
-
-
-            <!-- AI ACTION SUMMARY -->
-            <section class="action-summary" id="action-summary">
-
-                <div>
-
-                    <h3>✦ AI Action Summary</h3>
-
-                    <p>
-                        Student Finance requires your payment
-                        confirmation to continue processing
-                        complaint GIS-1045.
-                    </p>
-
-                    <strong>Required action:</strong>
-
-                    <p>
-                        Upload a receipt showing the payment date,
-                        amount, and transaction reference.
-                    </p>
-
-                    <small>
-                        Demonstration summary — Gemini integration
-                        will be added later.
-                    </small>
-
                 </div>
 
-                <button id="view-action-complaint">
-                    View Complaint →
-                </button>
+            </button>
 
-            </section>
+        </section>
 
 
-            <!-- COMPLAINTS -->
-            <section class="complaints-section" id="complaints">
+        <!-- DASHBOARD LOWER SECTION -->
+        <section class="dashboard-content">
+
+
+            <!-- RECENT COMPLAINTS -->
+            <div class="recent-complaints">
 
                 <div class="section-header">
 
-                    <div>
-                        <h2>Recent Complaints</h2>
-                        <p>Your latest support requests.</p>
-                    </div>
+                    <h2>Recent Complaints</h2>
 
-                    <a href="complaints.html" class="view-all-btn">
-    View All Complaints →
-</a>
+                    <a href="complaints.html">
+                        View All Complaints →
+                    </a>
 
                 </div>
 
 
-              
-
-
-                <!-- TABLE -->
+                <!-- COMPLAINT TABLE -->
                 <div class="table-wrapper">
 
                     <table>
@@ -236,31 +243,52 @@
                         </thead>
 
                         <tbody id="complaints-body">
-
-                            <!-- JavaScript adds records here -->
-
+                            <!-- Added by JavaScript -->
                         </tbody>
 
                     </table>
 
                 </div>
 
+
+                <!-- EMPTY MESSAGE -->
                 <p id="no-complaints" hidden>
-                    No matching complaints found.
+                    No complaints found.
                 </p>
 
-            </section>
+            </div>
 
 
-           
+            <!-- AI SUPPORT INSIGHTS -->
+            <aside class="ai-insights">
 
-           
+                <h2>AI Support Insights ✨</h2>
 
-        </main>
+                <p>
+                    Student Finance needs your payment
+                    confirmation to continue processing
+                    complaint <strong>GIS-1045</strong>.
+                </p>
 
-    </div>
+                <button
+                    type="button"
+                    id="view-action-btn">
 
-    <script src="dashboard.js"></script>
+                    View Complaint →
+
+                </button>
+
+                <small>Demo AI summary</small>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="dashboard.js"></script>
 
 </body>
 </html>
