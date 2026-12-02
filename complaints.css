@@ -919,4 +919,117 @@
     }
 
 }
+
+
+/* ====================================
+   UPDATED COMPLAINT HEADER
+==================================== */
+
+.details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 25px;
+
+    padding: 22px 28px;
+
+    background: white;
+    border: 1px solid #e2e9e3;
+    border-radius: 15px;
+
+    margin-bottom: 15px;
+}
+
+/* Main complaint heading */
+
+.ticket-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.ticket-heading h1 {
+    font-size: 25px;
+    font-weight: 700;
+
+    color: #003b24;
+
+    margin-bottom: 15px;
+}
+
+/* Reference, department and submission date */
+
+.ticket-metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px 25px;
+
+    font-size: 13px;
+    color: #647568;
+}
+
+.ticket-metadata > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ticket-metadata strong {
+    color: #344b3b;
+    font-weight: 600;
+}
+
+/* Complaint status */
+
+.ticket-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    gap: 8px;
+}
+
+.ticket-status small {
+    color: #78867b;
+    font-size: 11px;
+    text-align: right;
+}
+
+/* ====================================
+   MOBILE RESPONSIVENESS
+==================================== */
+
+@media (max-width: 750px) {
+
+    .details-header {
+        flex-direction: column;
+        align-items: flex-start;
+
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .ticket-heading h1 {
+        font-size: 21px;
+        margin-bottom: 12px;
+    }
+
+    .ticket-metadata {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .ticket-status {
+        align-items: flex-start;
+    }
+
+    .ticket-status small {
+        text-align: left;
+    }
+}
         

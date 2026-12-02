@@ -230,23 +230,37 @@
 
     <!-- COMPLAINT HEADER -->
    <!-- COMPLAINT HEADER -->
+<!-- COMPLAINT HEADER -->
 <div class="details-header">
 
     <div class="ticket-heading">
 
-        <span id="detail-id" class="detail-reference"></span>
-
+        <!-- Main complaint title -->
         <h1 id="detail-subject"></h1>
 
-        <p class="ticket-meta">
-            <span id="detail-department"></span>
-            <span class="meta-separator">•</span>
-            <span id="detail-submitted">Submitted 20 Nov 2026</span>
-        </p>
+        <!-- Complaint metadata -->
+        <div class="ticket-metadata">
 
+            <span>
+                <strong>Reference:</strong>
+                <span id="detail-id"></span>
+            </span>
+
+            <span>
+                <strong>Department:</strong>
+                <span id="detail-department"></span>
+            </span>
+
+            <span>
+                <strong>Submitted:</strong>
+                <span id="detail-submitted"></span>
+            </span>
+
+        </div>
 
     </div>
 
+    <!-- Complaint status -->
     <div class="ticket-status">
 
         <span id="detail-status" class="status"></span>
@@ -255,10 +269,7 @@
 
     </div>
 
-
-
 </div>
-
 <!-- ACTION REQUIRED BANNER -->
 <div id="required-action-banner"
      class="required-action-banner"
@@ -386,27 +397,6 @@
             </div>
 
 
-            <!-- COMPLAINT INFORMATION -->
-            <div class="info-card">
-
-                <h3>Complaint Information</h3>
-
-                <div class="info-row">
-                    <span>Reference</span>
-                    <strong id="info-id"></strong>
-                </div>
-
-                <div class="info-row">
-                    <span>Department</span>
-                    <strong id="info-department"></strong>
-                </div>
-
-                <div class="info-row">
-                    <span>Last Updated</span>
-                    <strong id="info-date"></strong>
-                </div>
-
-            </div>
 
 
             <!-- AI ACTION SUMMARY -->

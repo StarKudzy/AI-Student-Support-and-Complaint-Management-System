@@ -179,17 +179,10 @@ function openComplaint(complaintId) {
     document.getElementById("detail-department").textContent =
         complaint.department;
 
-    document.getElementById("conversation-department").textContent =
-        complaint.department;
-
-    document.getElementById("info-id").textContent =
-        complaint.id;
-
-    document.getElementById("info-department").textContent =
-        complaint.department;
-
-    document.getElementById("info-date").textContent =
+    document.getElementById("detail-submitted").textContent =
         complaint.date;
+
+  
 
     // Show complaint status
     const statusLabels = {
@@ -206,6 +199,16 @@ function openComplaint(complaintId) {
 
     statusElement.className =
         "status " + complaint.status;
+
+
+     // Display department conversation
+displayMessages(complaintId);
+
+// Update complaint progress
+updateProgress(complaint.status);
+
+// Update AI action summary
+updateAISummary(complaintId);   
 
 
 // UPDATE ACTION REQUIRED BANNER
