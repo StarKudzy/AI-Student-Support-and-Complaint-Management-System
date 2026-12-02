@@ -229,19 +229,76 @@
     </button>
 
     <!-- COMPLAINT HEADER -->
-    <div class="details-header">
+   <!-- COMPLAINT HEADER -->
+<div class="details-header">
 
-        <div>
-            <span id="detail-id" class="detail-reference"></span>
+    <div class="ticket-heading">
 
-            <h1 id="detail-subject"></h1>
+        <span id="detail-id" class="detail-reference"></span>
 
-            <p id="detail-department"></p>
-        </div>
+        <h1 id="detail-subject"></h1>
+
+        <p class="ticket-meta">
+            <span id="detail-department"></span>
+            <span class="meta-separator">•</span>
+            <span id="detail-submitted">Submitted 20 Nov 2026</span>
+        </p>
+
+
+    </div>
+
+    <div class="ticket-status">
 
         <span id="detail-status" class="status"></span>
 
+        <small id="reply-deadline"></small>
+
     </div>
+
+
+
+</div>
+
+<!-- ACTION REQUIRED BANNER -->
+<div id="required-action-banner"
+     class="required-action-banner"
+     hidden>
+
+    <div class="action-banner-icon">
+        ↑
+    </div>
+
+    <div class="action-banner-content">
+
+        <h3 id="required-action-title">
+            Action Required
+        </h3>
+
+        <p id="required-action-description"></p>
+
+    </div>
+
+    <div class="action-banner-buttons">
+
+        <button
+            type="button"
+            id="upload-required-document"
+            class="upload-action-btn">
+
+            Upload Receipt
+        </button>
+
+        <button
+            type="button"
+            id="reply-to-department"
+            class="reply-action-btn">
+
+            Reply Instead
+        </button>
+
+    </div>
+
+</div>
 
 
     <!-- MAIN CONVERSATION LAYOUT -->
