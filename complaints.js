@@ -152,6 +152,26 @@ function openComplaint(complaintId) {
         item => item.id === complaintId
     );
 
+    // Reset mobile details when opening a complaint
+const mobilePanel =
+    document.getElementById("complaint-info-panel");
+
+const mobileButton =
+    document.getElementById("mobile-details-btn");
+
+if (mobilePanel && mobileButton) {
+
+    mobilePanel.classList.remove("mobile-details-open");
+
+    mobileButton.setAttribute("aria-expanded", "false");
+
+    const arrow = document.getElementById("details-arrow");
+
+    if (arrow) {
+        arrow.textContent = "⌄";
+    }
+}
+
     if (!complaint) {
         console.error("Complaint not found:", complaintId);
         return;
@@ -214,24 +234,12 @@ updateAISummary(complaintId);
 // UPDATE ACTION REQUIRED BANNER
 
 
-const actionBanner =
-    document.getElementById("required-action-banner");
 
-const actionTitle =
-    document.getElementById("required-action-title");
 
-const actionDescription =
-    document.getElementById("required-action-description");
-
-const replyDeadline =
-    document.getElementById("reply-deadline");
-
-const submittedDate =
-    document.getElementById("detail-submitted");
 
 
 // Demo metadata for the selected complaint
-submittedDate.textContent = "Submitted " + complaint.date;
+submittedDate.textContent =  complaint.date;
 
 if (complaint.status === "action") {
 
@@ -305,31 +313,9 @@ departmentFilter.addEventListener("change", displayComplaints);
 displayComplaints();
 
 
-// ====================================
-// ACTION BANNER BUTTONS
-// ====================================
-
-const uploadActionButton =
-    document.getElementById("upload-required-document");
-
-const replyActionButton =
-    document.getElementById("reply-to-department");
 
 
-// Open existing attachment picker
-uploadActionButton.addEventListener("click", () => {
 
-    document.getElementById("message-attachment").click();
-
-});
-
-
-// Focus existing message composer
-replyActionButton.addEventListener("click", () => {
-
-    document.getElementById("message-input").focus();
-
-});
 
 // ====================================
 // DEMONSTRATION CONVERSATIONS
@@ -425,4 +411,129 @@ function displayMessages(complaintId) {
     });
 
     chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+//complaint progress tracker
+
+function updateProgress(status) {
+    const tracker = document.getElementById("progress-tracker");
+
+    if (!tracker) {
+        console.error("Progress tracker not found");
+        return;
+    }
+
+    tracker.innerHTML = "";
+
+    const steps = [
+        "Submitted",
+        "Under Review",
+        "Awaiting Student Response",
+        "Resolved"
+    ];
+
+    let currentStep;
+
+    if (status === "resolved"){
+        currentStep = 3;
+
+    }
+    else if (status === "action"){
+        currentStep = 2;
+    }
+
+    else {
+        currentStep = 1;
+    }
+
+
+    steps.forEach((step, index) => {
+        const element = document.createElement("div");
+        element.className = "progress-step";
+
+        if (index < currentStep) {
+            element.classList.add("completed");
+
+        }
+
+        if (index === currentStep) {
+            element.classList.add("current");
+
+        }
+
+        const dot = document.createElement("span");
+        dot.className = "progress-dot";
+
+        const label = document.createElement("span");
+        label.textContent = step;
+
+        element.appendChild(dot);
+        element.appendChild(label);
+
+        tracker.appendChild(element);
+    });
+}
+
+//AI Summary 
+
+function updateAISummary(complaintId) {
+
+    const summaryElement = document.getElementById("ai-action-text");
+
+    if (!summaryElement) {
+        console.error("AI summary conatiner is not found");
+        return;
+    }
+
+    const summaries = {
+
+              "GIS-1045":
+            "Action Required: Upload your bank transfer confirmation. Make sure the payment date, amount and transaction reference are visible. Student Finance will review the document after submission.",
+
+        "GIS-1044":
+            "IT Support is investigating your login issue. Confirm whether you have already tried resetting your password.",
+
+        "GIS-1043":
+            "Your enrollment documents have been verified. No further action is required.",
+
+        "GIS-1042":
+            "Your examination enquiry has been resolved. No further action is required."
+
+    };
+
+    summaryElement.textContent = summaries[complaintId] || "No action summary available.";
+
+ }
+
+ // ====================================
+// MOBILE COMPLAINT DETAILS
+// ====================================
+
+const mobileDetailsButton =
+    document.getElementById("mobile-details-btn");
+
+const complaintInfoPanel =
+    document.getElementById("complaint-info-panel");
+
+const detailsArrow =
+    document.getElementById("details-arrow");
+
+if (mobileDetailsButton && complaintInfoPanel) {
+
+    mobileDetailsButton.addEventListener("click", () => {
+
+        const isOpen =
+            complaintInfoPanel.classList.toggle(
+                "mobile-details-open"
+            );
+
+        mobileDetailsButton.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+        detailsArrow.textContent = isOpen ? "⌃" : "⌄";
+
+    });
+
 }

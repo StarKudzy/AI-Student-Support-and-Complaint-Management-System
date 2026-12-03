@@ -223,10 +223,7 @@
 
 <section id="complaint-details" class="complaint-details" hidden>
 
-    <!-- BACK BUTTON -->
-    <button id="back-to-complaints" class="back-button" type="button">
-        ← Back to My Complaints
-    </button>
+   
 
     <!-- COMPLAINT HEADER -->
    <!-- COMPLAINT HEADER -->
@@ -270,47 +267,19 @@
     </div>
 
 </div>
-<!-- ACTION REQUIRED BANNER -->
-<div id="required-action-banner"
-     class="required-action-banner"
-     hidden>
 
-    <div class="action-banner-icon">
-        ↑
-    </div>
+<!-- MOBILE COMPLAINT DETAILS BUTTON -->
+<button
+    type="button"
+    id="mobile-details-btn"
+    class="mobile-details-btn"
+    aria-expanded="false"
+    aria-controls="complaint-info-panel">
 
-    <div class="action-banner-content">
+    <span>☷ View Complaint Progress & AI Insights</span>
+    <span id="details-arrow" aria-hidden="true">⌄</span>
 
-        <h3 id="required-action-title">
-            Action Required
-        </h3>
-
-        <p id="required-action-description"></p>
-
-    </div>
-
-    <div class="action-banner-buttons">
-
-        <button
-            type="button"
-            id="upload-required-document"
-            class="upload-action-btn">
-
-            Upload Receipt
-        </button>
-
-        <button
-            type="button"
-            id="reply-to-department"
-            class="reply-action-btn">
-
-            Reply Instead
-        </button>
-
-    </div>
-
-</div>
-
+</button>
 
     <!-- MAIN CONVERSATION LAYOUT -->
     <div class="conversation-layout">
@@ -383,7 +352,9 @@
 
 
         <!-- RIGHT: COMPLAINT INFORMATION -->
-        <aside class="complaint-info-panel">
+        <aside
+    class="complaint-info-panel"
+    id="complaint-info-panel">
 
             <!-- PROGRESS -->
             <div class="info-card">
