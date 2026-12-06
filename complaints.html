@@ -30,35 +30,42 @@
             <p>Student Support Portal</p>
 
         </div>
+<nav class="sidebar-nav">
 
-        <nav class="sidebar-nav">
+    <!-- Dashboard -->
+    <a href="dashboard.html">
+        <span class="nav-icon">▦</span>
+        Dashboard
+    </a>
 
-            <a href="dashboard.html">
-                <span class="nav-icon">▦</span>
-                Dashboard
-            </a>
+    <!-- My Complaints -->
+    <a href="complaints.html"
+       id="nav-my-complaints"
+       class="active"
+       aria-current="page">
 
-            <a href="complaints.html"
-               class="active"
-               aria-current="page">
+        <span class="nav-icon">☷</span>
+        My Complaints
+    </a>
 
-                <span class="nav-icon">☷</span>
-                My Complaints
-            </a>
+    <!-- Submit Complaint -->
+    <a href="complaints.html?view=submit"
+       id="nav-submit-complaint">
 
-            <a href="submit-complaint.html">
-                <span class="nav-icon">✎</span>
-                Submit Complaint
-            </a>
+        <span class="nav-icon">✎</span>
+        Submit Complaint
+    </a>
 
-            <a href="notifications.html">
-                <span class="nav-icon">♧</span>
-                Notifications
+    <!-- Notifications -->
+    <a href="notifications.html">
+        <span class="nav-icon">♧</span>
+        Notifications
+        <span class="notification-count">2</span>
+    </a>
 
-                <span class="notification-count">2</span>
-            </a>
+</nav>  
 
-        </nav>
+            
 
         <div class="sidebar-footer">
 
@@ -81,17 +88,7 @@
 
             <div class="topbar-right">
 
-                <a
-                    href="notifications.html"
-                    class="notification-icon"
-                    aria-label="View notifications">
-
-                    ♧
-
-                    <span class="notification-indicator"></span>
-
-                </a>
-
+              
                 <div class="student-account">
 
                     <div class="student-avatar">ST</div>
@@ -123,7 +120,7 @@
             </div>
 
             <a
-                href="submit-complaint.html"
+                href="complaints.html?view=submit"
                 class="primary-button">
 
                 + New Complaint
@@ -404,10 +401,6 @@
         <div>
             <h1>Submit a Complaint</h1>
 
-            <p>
-                Tell us about your issue and we'll help
-                direct it to the appropriate department.
-            </p>
         </div>
 
     </div>
@@ -455,84 +448,9 @@
             <!-- DEPARTMENT AND CATEGORY -->
             <div class="form-row">
 
-                <div class="form-group">
-
-                    <label for="complaint-department">
-                        Department
-                        <span class="required">*</span>
-                    </label>
-
-                    <select id="complaint-department" required>
-
-                        <option value="">
-                            Select Department
-                        </option>
-
-                        <option value="Student Finance">
-                            Student Finance
-                        </option>
-
-                        <option value="IT Support">
-                            IT Support
-                        </option>
-
-                        <option value="Registry">
-                            Registry
-                        </option>
-
-                        <option value="Examinations">
-                            Examinations
-                        </option>
-
-                        <option value="Student Services">
-                            Student Services
-                        </option>
-
-                    </select>
-
-                </div>
+           
 
 
-                <div class="form-group">
-
-                    <label for="complaint-category">
-                        Category
-                        <span class="required">*</span>
-                    </label>
-
-                    <select id="complaint-category" required>
-
-                        <option value="">
-                            Select Category
-                        </option>
-
-                        <option value="Payment Issue">
-                            Payment Issue
-                        </option>
-
-                        <option value="Technical Issue">
-                            Technical Issue
-                        </option>
-
-                        <option value="Academic Issue">
-                            Academic Issue
-                        </option>
-
-                        <option value="Documentation">
-                            Documentation
-                        </option>
-
-                        <option value="General Enquiry">
-                            General Enquiry
-                        </option>
-
-                        <option value="Other">
-                            Other
-                        </option>
-
-                    </select>
-
-                </div>
 
             </div>
 
@@ -553,10 +471,7 @@
                     placeholder="Please describe your issue in detail..."
                     required></textarea>
 
-                <small>
-                    Include relevant details so the department
-                    can understand your request.
-                </small>
+                
 
             </div>
 
@@ -570,9 +485,8 @@
 
                 <div class="file-upload-area">
 
-                    <span class="upload-icon">📎</span>
 
-                    <p>Attach supporting documents</p>
+                   
 
                     <small>
                         PDF, JPG, PNG or Word documents
@@ -589,10 +503,7 @@
                 <p id="upload-file-list"
                    class="upload-file-list"></p>
 
-                <small>
-                    Demo only: selected files will not be uploaded
-                    or stored.
-                </small>
+                
 
             </div>
 
@@ -609,17 +520,103 @@
 
                 </button>
 
-                <button
-                    type="submit"
-                    class="submit-btn">
+               <button
+    type="submit"
+    class="submit-btn">
 
-                    Submit Complaint →
+    ✨ Continue with AI →
 
-                </button>
+</button>
 
             </div>
 
         </form>
+
+        <!-- ====================================
+     AI COMPLAINT REVIEW
+==================================== -->
+
+<div id="ai-complaint-review" class="ai-complaint-review" hidden>
+
+    <div class="ai-review-heading">
+        <h2>✨ AI Complaint Review</h2>
+
+        <p>
+            Review the suggested department and message
+            before submitting your complaint.
+        </p>
+    </div>
+
+    <div class="ai-department-card">
+
+        <span>Recommended Department</span>
+
+        <h3 id="ai-recommended-department">
+            Analysing...
+        </h3>
+
+        <p id="ai-department-reason"></p>
+
+    </div>
+
+    <div class="ai-message-options">
+
+        <label class="ai-option">
+            <input
+                type="radio"
+                name="message-choice"
+                value="original"
+                checked>
+            Keep My Original Message
+        </label>
+
+        <label class="ai-option">
+            <input
+                type="radio"
+                name="message-choice"
+                value="improved">
+            Use Suggested Message
+        </label>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="ai-review-message">
+            Message to Submit
+        </label>
+
+        <textarea
+            id="ai-review-message"
+            rows="8"></textarea>
+
+        <small>
+            You can edit this message before submitting.
+        </small>
+
+    </div>
+
+    <div class="form-actions">
+
+        <button
+            type="button"
+            id="edit-original-complaint"
+            class="cancel-btn">
+            ← Edit Complaint
+        </button>
+
+        <button
+            type="button"
+            id="confirm-ai-complaint"
+            class="submit-btn">
+
+            Confirm & Submit →
+
+        </button>
+
+    </div>
+
+</div>
 
     </div>
 

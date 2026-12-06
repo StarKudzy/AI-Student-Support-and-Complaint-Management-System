@@ -608,6 +608,7 @@ function showComplaintsList() {
     url.searchParams.delete("id");
 
     history.pushState({ view: "list" }, "", url);
+    updateSidebarNavigation();
 
     // Return to the top of the page
     window.scrollTo(0, 0);
@@ -641,6 +642,7 @@ function showSubmitComplaint() {
     url.searchParams.set("view", "submit");
 
     history.pushState({ view: "submit" }, "", url);
+    updateSidebarNavigation();
 
     window.scrollTo(0, 0);
 }
@@ -685,16 +687,13 @@ submitForm.addEventListener("submit", (event) => {
     const department =
         document.getElementById("complaint-department").value;
 
-    const category =
-        document.getElementById("complaint-category").value;
-
+   
     const description =
         document.getElementById("complaint-description").value.trim();
 
     if (
         !subject ||
         !department ||
-        !category ||
         description.length < 20
     ) {
 
@@ -849,3 +848,42 @@ if (submitParams.get("view") === "submit") {
     showSubmitComplaint();
 
 }
+
+// ====================================
+// UPDATE ACTIVE SIDEBAR LINK
+// ====================================
+
+function updateSidebarNavigation() {
+
+    const myComplaints =
+        document.getElementById("nav-my-complaints");
+
+    const submitComplaint =
+        document.getElementById("nav-submit-complaint");
+
+    if (!myComplaints || !submitComplaint) {
+        return;
+    }
+
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const isSubmitView = params.get("view") === "submit";
+
+    // Update highlighting
+    myComplaints.classList.toggle("active", !isSubmitView);
+
+    submitComplaint.classList.toggle("active", isSubmitView);
+
+    // Update accessibility information
+    if (isSubmitView) {
+        myComplaints.removeAttribute("aria-current");
+        submitComplaint.setAttribute("aria-current", "page");
+    } else {
+        submitComplaint.removeAttribute("aria-current");
+        myComplaints.setAttribute("aria-current", "page");
+    }
+}
+
+// Apply the correct highlighting when the page loads
+updateSidebarNavigation();

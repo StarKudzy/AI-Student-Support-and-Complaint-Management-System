@@ -115,13 +115,19 @@ a {
     background: #125638;
 }
 
-.sidebar-nav a.active {
-    background: #b6ff00;
-    color: #003b24;
+/* Active sidebar navigation */
 
-    font-weight: bold;
+.sidebar-nav a.active {
+    background-color: #b6ff00;
+    color: #003b24;
+    font-weight: 600;
 }
 
+/* Make sure the active icon is visible */
+
+.sidebar-nav a.active .nav-icon {
+    color: #003b24;
+}
 .nav-icon {
     font-size: 20px;
     width: 23px;
