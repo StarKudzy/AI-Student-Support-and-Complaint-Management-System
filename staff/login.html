@@ -24,10 +24,6 @@
 
                 <h1>Department Staff Login</h1>
 
-                <p>
-                    Sign in to manage student complaints
-                    assigned to your department.
-                </p>
             </div>
 
             <form id="staff-login-form">
@@ -47,16 +43,20 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="email">Staff Email</label>
+               <div class="form-group">
 
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Enter your staff email"
-                        required
-                    >
-                </div>
+    <label for="staff-id">Staff ID</label>
+
+    <input
+        type="text"
+        id="staff-id"
+        name="staffId"
+        placeholder="e.g. STF-1001"
+        autocomplete="username"
+        required
+    >
+
+</div>
 
                 <div class="form-group">
                     <label for="password">Password</label>

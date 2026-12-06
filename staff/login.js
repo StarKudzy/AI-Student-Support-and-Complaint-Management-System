@@ -12,16 +12,16 @@ loginForm.addEventListener("submit", (event) => {
     const department =
         document.getElementById("department").value;
 
-    const email =
-        document.getElementById("email").value.trim();
+    const staffId =
+        document.getElementById("staff-id").value.trim().toUpperCase();
 
     const password =
         document.getElementById("password").value;
 
-    if (!department || !email || !password) {
-        loginError.textContent = "Please complete all fields.";
-        return;
-    }
+  if (!department || !staffId || !password) {
+    loginError.textContent = "Please complete all fields.";
+    return;
+}
 
     loginError.textContent =
         "Staff authentication is not connected yet. " +
