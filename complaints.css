@@ -1604,4 +1604,359 @@ body:has(.complaint-details:not([hidden])) .topbar {
         padding: 16px;
     }
 }
+
+/* ====================================
+   SUBMIT COMPLAINT PAGE
+==================================== */
+
+.submit-complaint-section[hidden],
+.submission-success[hidden] {
+    display: none;
+}
+
+/* Page heading */
+
+.submit-page-header {
+    margin-bottom: 25px;
+}
+
+.submit-page-header h1 {
+    font-size: 28px;
+    color: #003b24;
+    margin-bottom: 10px;
+}
+
+.submit-page-header p {
+    color: #68776d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* Form container */
+
+.submit-form-container {
+    background: white;
+
+    border: 1px solid #e2e9e3;
+    border-radius: 18px;
+
+    padding: 35px;
+
+    max-width: 900px;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+
+/* Form heading */
+
+.form-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding-bottom: 25px;
+    margin-bottom: 30px;
+
+    border-bottom: 1px solid #e8eee9;
+}
+
+.form-heading-icon {
+    width: 50px;
+    height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e8f8e7;
+    color: #006b3c;
+
+    border-radius: 12px;
+    font-size: 24px;
+}
+
+.form-heading h2 {
+    color: #003b24;
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.form-heading p {
+    color: #68776d;
+    font-size: 13px;
+}
+
+
+/* Form layout */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #243329;
+}
+
+.required {
+    color: #dc4232;
+}
+
+.form-group input:not([type="file"]),
+.form-group select,
+.form-group textarea {
+    width: 100%;
+
+    padding: 14px 16px;
+
+    background: white;
+    color: #243329;
+
+    border: 1px solid #dfe8df;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: 2px solid #b6ff00;
+    outline-offset: 1px;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+.form-group small {
+    color: #829087;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* Two-column fields */
+
+.form-row {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+
+/* File upload */
+
+.file-upload-area {
+    background: #f9fcf8;
+
+    border: 2px dashed #cbdccc;
+    border-radius: 12px;
+
+    padding: 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+    text-align: center;
+}
+
+.upload-icon {
+    font-size: 28px;
+}
+
+.file-upload-area p {
+    font-size: 14px;
+    font-weight: 600;
+    color: #003b24;
+}
+
+.file-upload-area input {
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.upload-file-list {
+    font-size: 12px;
+    color: #006b3c;
+    overflow-wrap: anywhere;
+}
+
+
+/* Form buttons */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 15px;
+    margin-top: 30px;
+
+    padding-top: 25px;
+    border-top: 1px solid #e8eee9;
+}
+
+.cancel-btn,
+.submit-btn {
+    min-height: 46px;
+
+    padding: 13px 25px;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.cancel-btn {
+    background: white;
+    border: 1px solid #dfe8df;
+    color: #344339;
+}
+
+.cancel-btn:hover {
+    background: #f4f8f4;
+}
+
+.submit-btn {
+    background: #b6ff00;
+    border: none;
+    color: #003b24;
+}
+
+.submit-btn:hover {
+    background: #a4e600;
+}
+
+
+/* ====================================
+   SUBMISSION SUCCESS
+==================================== */
+
+.submission-success {
+    max-width: 600px;
+
+    margin: 35px auto;
+
+    padding: 45px 30px;
+
+    background: white;
+    border: 1px solid #e2e9e3;
+    border-radius: 18px;
+
+    text-align: center;
+}
+
+.success-icon {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 25px;
+
+    border-radius: 50%;
+
+    background: #e5f8e9;
+    color: #00733c;
+
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.submission-success h2 {
+    color: #003b24;
+    margin-bottom: 15px;
+}
+
+.submission-success p {
+    color: #68776d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.success-reference {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 20px;
+    margin: 25px 0;
+
+    background: #f0faec;
+    border-radius: 10px;
+}
+
+.success-reference span {
+    font-size: 12px;
+    color: #68776d;
+}
+
+.success-reference strong {
+    font-size: 23px;
+    color: #003b24;
+}
+
+
+/* ====================================
+   MOBILE RESPONSIVENESS
+==================================== */
+
+@media (max-width: 750px) {
+
+    .submit-page-header h1 {
+        font-size: 24px;
+    }
+
+    .submit-form-container {
+        padding: 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-group input:not([type="file"]),
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+    }
+
+    .form-heading h2 {
+        font-size: 18px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cancel-btn,
+    .submit-btn {
+        width: 100%;
+    }
+
+    .submission-success {
+        padding: 30px 20px;
+    }
+
+}
         

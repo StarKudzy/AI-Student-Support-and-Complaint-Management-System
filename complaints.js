@@ -33,6 +33,52 @@ const complaints = [
     }
 ];
 
+// ====================================
+// LOAD LOCALLY SAVED COMPLAINTS
+// ====================================
+
+const STORAGE_KEY = "gisma_demo_complaints";
+
+function loadSavedComplaints() {
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        if (!Array.isArray(saved)) {
+            return;
+        }
+
+        saved.forEach((complaint) => {
+
+            if (
+                complaint &&
+                typeof complaint.id === "string" &&
+                typeof complaint.subject === "string" &&
+                typeof complaint.department === "string" &&
+                typeof complaint.status === "string" &&
+                !complaints.some(item => item.id === complaint.id)
+            ) {
+                complaints.push(complaint);
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Could not load saved demo complaints:",
+            error
+        );
+
+    }
+
+}
+
+loadSavedComplaints();
+
 
 
 // SELECT HTML ELEMENTS
@@ -177,6 +223,8 @@ if (mobilePanel && mobileButton) {
         return;
     }
 
+    document.getElementById("submit-complaint-section").hidden = true;
+
     // Hide the complaints list
     document.querySelector(".complaints-page-header").hidden = true;
     document.querySelector(".complaints-workspace").hidden = true;
@@ -238,29 +286,8 @@ updateAISummary(complaintId);
 
 
 
-// Demo metadata for the selected complaint
-submittedDate.textContent =  complaint.date;
 
-if (complaint.status === "action") {
 
-    actionBanner.hidden = false;
-
-    actionTitle.textContent =
-        "Student Finance needs your payment receipt";
-
-    actionDescription.textContent =
-        "Upload your bank transfer confirmation so the department can continue reviewing your case.";
-
-    replyDeadline.textContent =
-        "Your response is required";
-
-} else {
-
-    actionBanner.hidden = true;
-
-    replyDeadline.textContent = "";
-
-}    
 
   // TEST CONVERSATION
 console.log("1. Loading conversation...");
@@ -535,5 +562,290 @@ if (mobileDetailsButton && complaintInfoPanel) {
         detailsArrow.textContent = isOpen ? "⌃" : "⌄";
 
     });
+
+}
+
+
+// ====================================
+// SUBMIT COMPLAINT FUNCTIONALITY
+// ====================================
+
+const submitSection =
+    document.getElementById("submit-complaint-section");
+
+const submitForm =
+    document.getElementById("submit-complaint-form");
+
+const successPanel =
+    document.getElementById("submission-success");
+
+
+    // ====================================
+// SHOW MY COMPLAINTS LIST
+// ====================================
+
+function showComplaintsList() {
+
+    // Hide the submission form
+    document.getElementById("submit-complaint-section").hidden = true;
+
+    // Hide the complaint conversation
+    document.getElementById("complaint-details").hidden = true;
+
+    // Show the complaints page heading
+    document.querySelector(".complaints-page-header").hidden = false;
+
+    // Show the complaints table and filters
+    document.querySelector(".complaints-workspace").hidden = false;
+
+    // Refresh the complaint list
+    displayComplaints();
+
+    // Update browser URL
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("view");
+    url.searchParams.delete("id");
+
+    history.pushState({ view: "list" }, "", url);
+
+    // Return to the top of the page
+    window.scrollTo(0, 0);
+}
+
+// ====================================
+// SHOW SUBMISSION FORM
+// ====================================
+
+function showSubmitComplaint() {
+
+    // Hide complaint list
+    document.querySelector(".complaints-page-header").hidden = true;
+
+    document.querySelector(".complaints-workspace").hidden = true;
+
+    // Hide conversation
+    document.getElementById("complaint-details").hidden = true;
+
+    // Show submission
+    submitSection.hidden = false;
+
+    // Reset confirmation state
+    submitForm.hidden = false;
+    successPanel.hidden = true;
+
+    // Update URL without reloading
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("id");
+    url.searchParams.set("view", "submit");
+
+    history.pushState({ view: "submit" }, "", url);
+
+    window.scrollTo(0, 0);
+}
+
+
+// ====================================
+// GENERATE COMPLAINT REFERENCE
+// ====================================
+
+function generateComplaintReference() {
+
+    let reference;
+
+    do {
+
+        const randomNumber =
+            Math.floor(100000 + Math.random() * 900000);
+
+        reference = "GIS-" + randomNumber;
+
+    } while (complaints.some(item => item.id === reference));
+
+    return reference;
+}
+
+
+// ====================================
+// SUBMIT FORM
+// ====================================
+
+submitForm.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    if (!submitForm.reportValidity()) {
+        return;
+    }
+
+    const subject =
+        document.getElementById("complaint-subject").value.trim();
+
+    const department =
+        document.getElementById("complaint-department").value;
+
+    const category =
+        document.getElementById("complaint-category").value;
+
+    const description =
+        document.getElementById("complaint-description").value.trim();
+
+    if (
+        !subject ||
+        !department ||
+        !category ||
+        description.length < 20
+    ) {
+
+        alert(
+            "Please complete all required fields. " +
+            "Your description must contain at least 20 characters."
+        );
+
+        return;
+    }
+
+    const complaintId = generateComplaintReference();
+
+    const submittedAt = new Date();
+
+    const newComplaint = {
+
+        id: complaintId,
+
+        subject: subject,
+
+        department: department,
+
+        category: category,
+
+        description: description,
+
+        status: "progress",
+
+        date: submittedAt.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }),
+
+        submittedAt: submittedAt.toISOString()
+
+    };
+
+
+    // Save demonstration complaint
+    let savedComplaints;
+
+    try {
+
+        savedComplaints = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        if (!Array.isArray(savedComplaints)) {
+            savedComplaints = [];
+        }
+
+        savedComplaints.push(newComplaint);
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(savedComplaints)
+        );
+
+    } catch (error) {
+
+        console.error("Could not save complaint:", error);
+
+        alert(
+            "The complaint could not be saved in this browser. " +
+            "Please check that browser storage is available."
+        );
+
+        return;
+    }
+
+
+    // Update in-memory complaints
+    complaints.push(newComplaint);
+
+    // Refresh the complaint list
+    displayComplaints();
+
+    // Show confirmation
+    document.getElementById(
+        "new-complaint-reference"
+    ).textContent = complaintId;
+
+    submitForm.hidden = true;
+
+    successPanel.hidden = false;
+
+    window.scrollTo(0, 0);
+
+});
+
+
+// ====================================
+// SELECTED FILES
+// ====================================
+
+document.getElementById("complaint-files")
+    .addEventListener("change", (event) => {
+
+        const files = Array.from(event.target.files);
+
+        const fileList =
+            document.getElementById("upload-file-list");
+
+        fileList.textContent = files.length
+            ? files.map(file => file.name).join(", ")
+            : "";
+
+    });
+
+
+// ====================================
+// CANCEL SUBMISSION
+// ====================================
+
+document.getElementById("cancel-complaint-btn")
+    .addEventListener("click", () => {
+
+        showComplaintsList();
+
+    });
+
+
+// ====================================
+// RETURN TO MY COMPLAINTS
+// ====================================
+
+document.getElementById("view-submitted-complaints")
+    .addEventListener("click", () => {
+
+        submitForm.reset();
+
+        document.getElementById(
+            "upload-file-list"
+        ).textContent = "";
+
+        showComplaintsList();
+
+    });
+
+
+// ====================================
+// OPEN FORM FROM URL
+// ====================================
+
+const submitParams =
+    new URLSearchParams(window.location.search);
+
+if (submitParams.get("view") === "submit") {
+
+    showSubmitComplaint();
 
 }

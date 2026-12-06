@@ -390,6 +390,279 @@
 
 </section>
 
+<!-- ====================================
+     SUBMIT COMPLAINT SECTION
+==================================== -->
+
+<section id="submit-complaint-section"
+         class="submit-complaint-section"
+         hidden>
+
+    <!-- PAGE HEADING -->
+    <div class="submit-page-header">
+
+        <div>
+            <h1>Submit a Complaint</h1>
+
+            <p>
+                Tell us about your issue and we'll help
+                direct it to the appropriate department.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- FORM CONTAINER -->
+    <div class="submit-form-container">
+
+        <div class="form-heading">
+
+            <div class="form-heading-icon">✎</div>
+
+            <div>
+                <h2>New Support Request</h2>
+
+                <p>
+                    Complete the information below to
+                    submit your complaint.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form id="submit-complaint-form">
+
+            <!-- SUBJECT -->
+            <div class="form-group">
+
+                <label for="complaint-subject">
+                    Complaint Subject
+                    <span class="required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="complaint-subject"
+                    placeholder="e.g. Tuition payment not reflected"
+                    maxlength="120"
+                    required>
+
+            </div>
+
+
+            <!-- DEPARTMENT AND CATEGORY -->
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="complaint-department">
+                        Department
+                        <span class="required">*</span>
+                    </label>
+
+                    <select id="complaint-department" required>
+
+                        <option value="">
+                            Select Department
+                        </option>
+
+                        <option value="Student Finance">
+                            Student Finance
+                        </option>
+
+                        <option value="IT Support">
+                            IT Support
+                        </option>
+
+                        <option value="Registry">
+                            Registry
+                        </option>
+
+                        <option value="Examinations">
+                            Examinations
+                        </option>
+
+                        <option value="Student Services">
+                            Student Services
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="complaint-category">
+                        Category
+                        <span class="required">*</span>
+                    </label>
+
+                    <select id="complaint-category" required>
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        <option value="Payment Issue">
+                            Payment Issue
+                        </option>
+
+                        <option value="Technical Issue">
+                            Technical Issue
+                        </option>
+
+                        <option value="Academic Issue">
+                            Academic Issue
+                        </option>
+
+                        <option value="Documentation">
+                            Documentation
+                        </option>
+
+                        <option value="General Enquiry">
+                            General Enquiry
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="form-group">
+
+                <label for="complaint-description">
+                    Description
+                    <span class="required">*</span>
+                </label>
+
+                <textarea
+                    id="complaint-description"
+                    rows="6"
+                    minlength="20"
+                    maxlength="3000"
+                    placeholder="Please describe your issue in detail..."
+                    required></textarea>
+
+                <small>
+                    Include relevant details so the department
+                    can understand your request.
+                </small>
+
+            </div>
+
+
+            <!-- ATTACHMENTS -->
+            <div class="form-group">
+
+                <label for="complaint-files">
+                    Supporting Documents (Optional)
+                </label>
+
+                <div class="file-upload-area">
+
+                    <span class="upload-icon">📎</span>
+
+                    <p>Attach supporting documents</p>
+
+                    <small>
+                        PDF, JPG, PNG or Word documents
+                    </small>
+
+                    <input
+                        type="file"
+                        id="complaint-files"
+                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                        multiple>
+
+                </div>
+
+                <p id="upload-file-list"
+                   class="upload-file-list"></p>
+
+                <small>
+                    Demo only: selected files will not be uploaded
+                    or stored.
+                </small>
+
+            </div>
+
+
+            <!-- FORM ACTIONS -->
+            <div class="form-actions">
+
+                <button
+                    type="button"
+                    id="cancel-complaint-btn"
+                    class="cancel-btn">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="submit-btn">
+
+                    Submit Complaint →
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- SUBMISSION CONFIRMATION -->
+    <div id="submission-success"
+         class="submission-success"
+         hidden>
+
+        <div class="success-icon">✓</div>
+
+        <h2>Complaint Submitted!</h2>
+
+        <p>
+            Your demonstration complaint has been created.
+        </p>
+
+        <div class="success-reference">
+
+            <span>Complaint Reference</span>
+
+            <strong id="new-complaint-reference"></strong>
+
+        </div>
+
+        <p>
+            You can now track the complaint from
+            My Complaints.
+        </p>
+
+        <button
+            type="button"
+            id="view-submitted-complaints"
+            class="submit-btn">
+
+            View My Complaints →
+
+        </button>
+
+    </div>
+
+</section>
+
     </main>
 
 </div>
