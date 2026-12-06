@@ -1,72 +1,433 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Department Staff | GISMA Support</title>
-  <link rel="stylesheet" href="dashboard.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Department Staff | GISMA Support</title>
+
+    <link rel="stylesheet" href="dashboard.css">
 </head>
+
 <body>
-<div class="shell">
-<aside class="sidebar">
 
-    <!-- GISMA BRANDING -->
-    <div class="staff-sidebar-brand">
+    <div class="shell">
 
-        <img
-            src="../images/log.png"
-            alt="GISMA University of Applied Sciences"
-            class="staff-logo">
+        <!-- ====================================
+             SIDEBAR
+        ==================================== -->
+        <aside class="sidebar">
 
-        <p>Department Support Portal</p>
+            <!-- GISMA BRANDING -->
+            <div class="staff-sidebar-brand">
+
+                <img
+                    src="../images/log.png"
+                    alt="GISMA University of Applied Sciences"
+                    class="staff-logo"
+                >
+
+                <p>Department Support Portal</p>
+
+            </div>
+
+            <!-- STAFF NAVIGATION -->
+            <nav aria-label="Staff navigation">
+
+                <button class="nav active" data-view="overview">
+                    ▦ <span>Dashboard</span>
+                </button>
+
+                <button class="nav" data-view="assigned">
+                    ☷ <span>Assigned Complaints</span>
+                </button>
+
+                <button class="nav" data-view="waiting">
+                    ◷ <span>Awaiting Response</span>
+                </button>
+
+                <button class="nav" data-view="resolved">
+                    ✓ <span>Resolved Complaints</span>
+                </button>
+
+            </nav>
+
+            <!-- SIDEBAR FOOTER -->
+            <div class="sidebar-foot">
+                GISMA • Staff Portal
+                <br>
+                <a href="../dashboard.html">← Student Dashboard</a>
+            </div>
+
+        </aside>
+
+
+        <!-- ====================================
+             MAIN PAGE
+        ==================================== -->
+        <div class="page">
+
+            <!-- TOP NAVIGATION -->
+            <header class="topbar">
+
+                <!-- MOBILE MENU BUTTON -->
+                <button
+                    class="menu-toggle"
+                    id="menu-toggle"
+                    aria-label="Toggle menu"
+                >
+                    ☰
+                </button>
+
+                <!-- WORKSPACE LABEL -->
+                <div class="topbar-label">
+
+                    Department Workspace
+
+                    <span class="demo-tag">DEMO</span>
+
+                </div>
+
+                <!-- STAFF ACCOUNT -->
+                <div class="topbar-user">
+
+                    <span class="avatar">SF</span>
+
+                    <div>
+                        <strong>Department Staff</strong>
+                        <small id="staff-department-label">
+                            Student Finance
+                        </small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- ====================================
+                 MAIN CONTENT
+            ==================================== -->
+            <main class="content">
+
+                <!-- ====================================
+                     DASHBOARD / COMPLAINTS LIST
+                ==================================== -->
+                <section id="list-view">
+
+                    <!-- PAGE HEADING -->
+                    <div class="heading">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                GISMA STUDENT SUPPORT
+                            </p>
+
+                            <h1 id="page-title">
+                                Department Dashboard
+                            </h1>
+
+                            <p class="muted">
+                                Review complaints, reply to students,
+                                and keep cases moving.
+                            </p>
+
+                        </div>
+
+                        <!-- DEMO DEPARTMENT SELECTION -->
+                        <label class="dept-selector">
+
+                           
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- DASHBOARD STATISTICS -->
+                    <div class="stats" id="stats"></div>
+
+
+                    <!-- ====================================
+                         ASSIGNED COMPLAINTS TABLE
+                    ==================================== -->
+                    <div class="card table-card">
+
+                        <!-- TABLE HEADER -->
+                        <div class="card-heading">
+
+                            <div>
+
+                                <h2 id="table-title">
+                                    Assigned Complaints
+                                </h2>
+
+                                <p
+                                    class="muted"
+                                    id="results-count"
+                                ></p>
+
+                            </div>
+
+                            <!-- SEARCH -->
+                            <input
+                                id="search"
+                                type="search"
+                                placeholder="Search ID or subject…"
+                                aria-label="Search complaints"
+                            >
+
+                        </div>
+
+
+                        <!-- COMPLAINTS TABLE -->
+                        <div class="table-scroll">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Subject</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Last updated</th>
+                                        <th></th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="complaints-table">
+                                    <!-- JavaScript inserts complaints -->
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <!-- EMPTY STATE -->
+                        <div
+                            class="empty"
+                            id="empty"
+                            hidden
+                        >
+                            No matching complaints found.
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                     COMPLAINT DETAILS / CONVERSATION
+                ==================================== -->
+                <section id="ticket-view" hidden>
+
+                    <!-- BACK BUTTON -->
+                    <button class="back" id="back">
+                        ← Back to complaints
+                    </button>
+
+
+                    <!-- COMPLAINT HEADER -->
+                    <div class="ticket-heading">
+
+                        <div>
+
+                            <p
+                                class="eyebrow"
+                                id="ticket-id"
+                            ></p>
+
+                            <h1 id="ticket-subject"></h1>
+
+                            <p
+                                class="muted"
+                                id="ticket-meta"
+                            ></p>
+
+                        </div>
+
+                        <span
+                            class="badge"
+                            id="ticket-status"
+                        ></span>
+
+                    </div>
+
+
+                    <!-- ====================================
+                         CONVERSATION AND MANAGEMENT
+                    ==================================== -->
+                    <div class="ticket-grid">
+
+                        <!-- LEFT: STUDENT CONVERSATION -->
+                        <div class="card chat-card">
+
+                            <!-- CHAT HEADER -->
+                            <div class="chat-top">
+
+                                <div class="avatar">ST</div>
+
+                                <div>
+
+                                    <strong>
+                                        Student conversation
+                                    </strong>
+
+                                    <p class="muted">
+                                        Reply to this complaint
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CHAT MESSAGES -->
+                            <div
+                                class="chat-messages"
+                                id="messages"
+                            >
+                                <!-- JavaScript inserts messages -->
+                            </div>
+
+
+                            <!-- REPLY FORM -->
+                            <form
+                                id="reply-form"
+                                class="reply-form"
+                            >
+
+                                <label for="reply-text">
+                                    Reply to student
+                                </label>
+
+                                <textarea
+                                    id="reply-text"
+                                    rows="3"
+                                    minlength="2"
+                                    required
+                                    placeholder="Write your response…"
+                                ></textarea>
+
+
+                                <!-- REPLY ACTIONS -->
+                                <div class="reply-actions">
+
+                                    <small>
+                                        Demo replies save locally.
+                                        Student sync requires backend integration.
+                                    </small>
+
+                                    <button
+                                        class="primary"
+                                        type="submit"
+                                    >
+                                        Send Reply →
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- ====================================
+                             RIGHT: COMPLAINT MANAGEMENT
+                        ==================================== -->
+                        <aside class="card controls">
+
+                            <h2>Manage Complaint</h2>
+
+                            <!-- UPDATE STATUS -->
+                            <label for="status-select">
+                                Update status
+                            </label>
+
+                            <select id="status-select">
+
+                                <option value="submitted">
+                                    Submitted
+                                </option>
+
+                                <option value="progress">
+                                    Under Review
+                                </option>
+
+                                <option value="action">
+                                    Awaiting Student Response
+                                </option>
+
+                                <option value="resolved">
+                                    Resolved
+                                </option>
+
+                            </select>
+
+
+                            <!-- SAVE STATUS -->
+                            <button
+                                id="save-status"
+                                class="primary full"
+                                type="button"
+                            >
+                                Save Status
+                            </button>
+
+
+                            <!-- DEMO NOTICE -->
+                            <p class="muted note">
+                                Changes to demo complaints are stored
+                                in this browser only. Production access
+                                must be enforced by the backend.
+                            </p>
+
+
+                            <div class="divider"></div>
+
+
+                            <!-- COMPLAINT SUMMARY -->
+                            <h2>Complaint Summary</h2>
+
+                            <p
+                                class="muted"
+                                id="ticket-description"
+                            ></p>
+
+
+                            <!-- FEEDBACK MESSAGE -->
+                            <div
+                                id="notice"
+                                class="notice"
+                                role="status"
+                                aria-live="polite"
+                            ></div>
+
+                        </aside>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
 
     </div>
 
-    <!-- STAFF NAVIGATION -->
-    <nav aria-label="Staff navigation">
 
-        <button class="nav active" data-view="overview">
-            ▦ <span>Dashboard</span>
-        </button>
+    <!-- ====================================
+         JAVASCRIPT
+    ==================================== -->
+    <script src="dashboard.js"></script>
 
-        <button class="nav" data-view="assigned">
-            ☷ <span>Assigned Complaints</span>
-        </button>
-
-        <button class="nav" data-view="waiting">
-            ◷ <span>Awaiting Response</span>
-        </button>
-
-        <button class="nav" data-view="resolved">
-            ✓ <span>Resolved Complaints</span>
-        </button>
-
-    </nav>
-
-    <!-- SIDEBAR FOOTER -->
-    <div class="sidebar-foot">
-        GISMA • Staff Portal
-        <br>
-        <a href="../dashboard.html">← Student Dashboard</a>
-    </div>
-
-</aside>
-  <div class="page">
-    <header class="topbar"><button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button><div class="topbar-label">Department Workspace <span class="demo-tag">DEMO</span></div><div class="topbar-user"><span class="avatar">SF</span><div><strong>Department Staff</strong><small id="staff-department-label">Student Finance</small></div></div></header>
-    <main class="content">
-      <section id="list-view">
-        <div class="heading"><div><p class="eyebrow">GISMA STUDENT SUPPORT</p><h1 id="page-title">Department Dashboard</h1><p class="muted">Review complaints, reply to students, and keep cases moving.</p></div><label class="dept-selector">Department (demo)<select id="department-select"><option>Student Finance</option><option>IT Support</option><option>Registry</option><option>Examinations</option><option>Student Services</option><option>General Support</option></select></label></div>
-        <div class="stats" id="stats"></div>
-        <div class="card table-card"><div class="card-heading"><div><h2 id="table-title">Assigned Complaints</h2><p class="muted" id="results-count"></p></div><input id="search" type="search" placeholder="Search ID or subject…" aria-label="Search complaints"></div><div class="table-scroll"><table><thead><tr><th>Reference</th><th>Subject</th><th>Department</th><th>Status</th><th>Last updated</th><th></th></tr></thead><tbody id="complaints-table"></tbody></table></div><div class="empty" id="empty" hidden>No matching complaints found.</div></div>
-      </section>
-      <section id="ticket-view" hidden>
-        <button class="back" id="back">← Back to complaints</button>
-        <div class="ticket-heading"><div><p class="eyebrow" id="ticket-id"></p><h1 id="ticket-subject"></h1><p class="muted" id="ticket-meta"></p></div><span class="badge" id="ticket-status"></span></div>
-        <div class="ticket-grid"><div class="card chat-card"><div class="chat-top"><div class="avatar">ST</div><div><strong>Student conversation</strong><p class="muted">Reply to this complaint</p></div></div><div class="chat-messages" id="messages"></div><form id="reply-form" class="reply-form"><label for="reply-text">Reply to student</label><textarea id="reply-text" rows="3" minlength="2" required placeholder="Write your response…"></textarea><div class="reply-actions"><small>Demo replies save locally. Student sync requires backend integration.</small><button class="primary" type="submit">Send Reply →</button></div></form></div>
-        <aside class="card controls"><h2>Manage Complaint</h2><label for="status-select">Update status</label><select id="status-select"><option value="submitted">Submitted</option><option value="progress">Under Review</option><option value="action">Awaiting Student Response</option><option value="resolved">Resolved</option></select><button id="save-status" class="primary full" type="button">Save Status</button><p class="muted note">Changes to demo complaints are stored in this browser only. Production access must be enforced by the backend.</p><div class="divider"></div><h2>Complaint Summary</h2><p class="muted" id="ticket-description"></p><div id="notice" class="notice" role="status" aria-live="polite"></div></aside></div>
-      </section>
-    </main>
-  </div>
-</div>
-<script src="dashboard.js"></script>
 </body>
+
 </html>
