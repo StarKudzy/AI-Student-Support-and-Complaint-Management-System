@@ -8,7 +8,19 @@
 // No authentication or real cross-user message delivery.
 
 const DEMO_KEY = "gisma_staff_demo_state_v1";
-const STUDENT_KEY = "gisma_demo_complaints";
+// Complaints loaded from the backend
+let complaintsData = [];
+
+// ====================================
+// COMPLAINT STATUS LABELS
+// ====================================
+
+const statusLabel = {
+    submitted: "New / Submitted",
+    progress: "In Progress",
+    action: "Awaiting Student",
+    resolved: "Resolved"
+};
 
 
 // ====================================
@@ -157,59 +169,14 @@ const $ = (id) => document.getElementById(id);
 // ====================================
 
 function allComplaints() {
-
-    const map = new Map(
-        seed.map((complaint) => [
-            complaint.id,
-            { ...complaint }
-        ])
-    );
-
-    for (const complaint of readArray(STUDENT_KEY)) {
-
-        if (
-            complaint &&
-            typeof complaint.id === "string" &&
-            typeof complaint.subject === "string" &&
-            typeof complaint.department === "string"
-        ) {
-
-            map.set(complaint.id, { ...complaint });
-
-        }
-
-    }
-
-    return [...map.values()].map((complaint) => ({
-
+    return complaintsData.map((complaint) => ({
         ...complaint,
-
         status:
             state.statuses?.[complaint.id] ||
             complaint.status ||
             "submitted"
-
     }));
-
 }
-
-
-// ====================================
-// COMPLAINT STATUS LABELS
-// ====================================
-
-const statusLabel = {
-
-    submitted: "Submitted",
-
-    progress: "Under Review",
-
-    action: "Awaiting Student",
-
-    resolved: "Resolved"
-
-};
-
 
 // ====================================
 // CREATE STATUS BADGE
@@ -746,95 +713,56 @@ $("menu-toggle").addEventListener("click", () => {
 // ====================================
 
 async function initializeStaffDashboard() {
-
     try {
-
-        const response = await fetch("/api/staff/me", {
+        // Verify the staff session
+        const authResponse = await fetch("/api/staff/me", {
             credentials: "same-origin"
         });
 
-        if (!response.ok) {
-
+        if (!authResponse.ok) {
             window.location.replace("/staff/login.html");
-
             return;
-
         }
 
-        const data = await response.json();
-
-        const staff = data.user;
+        const authData = await authResponse.json();
+        const staff = authData.user;
 
         department = staff.department;
 
-        // Display assigned department
-        $("staff-department-label").textContent =
-            staff.department;
+        // Display staff information
+        $("staff-department-label").textContent = staff.department;
 
-        // Display staff member's name
-        document.querySelector(
-            ".topbar-user strong"
-        ).textContent = staff.name;
+        document.querySelector(".topbar-user strong").textContent =
+            staff.name;
 
-        // Load the department dashboard
+        // Fetch complaints from the backend
+        const complaintsResponse = await fetch("/api/staff/complaints", {
+            credentials: "same-origin"
+        });
+
+        if (!complaintsResponse.ok) {
+            throw new Error("Unable to load department complaints.");
+        }
+
+        const complaintsDataResponse = await complaintsResponse.json();
+
+        complaintsData = Array.isArray(complaintsDataResponse.complaints)
+            ? complaintsDataResponse.complaints
+            : [];
+
+        // Display the dashboard
         setView("overview");
 
     } catch (error) {
+        console.error("Dashboard initialization failed:", error);
 
-        console.error("Authentication check failed:", error);
+        $("results-count").textContent =
+            "Unable to load complaints. Please refresh the page.";
 
-        window.location.replace("/staff/login.html");
-
+        $("empty").hidden = false;
+        $("empty").textContent =
+            "Could not connect to the complaints service.";
     }
-
 }
 
 initializeStaffDashboard();
-
-
-
-// ====================================
-// STAFF LOGOUT
-// ====================================
-
-const logoutButton =
-    document.getElementById("staff-logout");
-
-if (logoutButton) {
-
-    logoutButton.addEventListener("click", async () => {
-
-        logoutButton.disabled = true;
-
-        try {
-
-            const response = await fetch(
-                "/api/staff/logout",
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Logout request failed");
-            }
-
-            // Return to staff login
-            window.location.replace("/staff/login.html");
-
-        } catch (error) {
-
-            console.error("Logout failed:", error);
-
-            alert(
-                "Unable to log out. Please try again."
-            );
-
-            logoutButton.disabled = false;
-
-        }
-
-    });
-
-}
