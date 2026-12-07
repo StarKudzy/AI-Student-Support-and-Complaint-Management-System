@@ -171,10 +171,7 @@ const $ = (id) => document.getElementById(id);
 function allComplaints() {
     return complaintsData.map((complaint) => ({
         ...complaint,
-        status:
-            state.statuses?.[complaint.id] ||
-            complaint.status ||
-            "submitted"
+        status: complaint.status || "submitted"
     }));
 }
 
@@ -452,39 +449,86 @@ function getMessages(complaint) {
 // DISPLAY CONVERSATION MESSAGES
 // ====================================
 
-function renderMessages(complaint) {
+// ====================================
+// LOAD CONVERSATION MESSAGES
+// ====================================
+
+async function renderMessages(complaint) {
 
     const container = $("messages");
 
     container.replaceChildren();
 
-    for (const message of getMessages(complaint)) {
+    try {
 
-        const wrapper = document.createElement("div");
+        const response = await fetch(
+            `/api/staff/complaints/${encodeURIComponent(complaint.id)}/messages`,
+            {
+                credentials: "same-origin"
+            }
+        );
 
-        wrapper.className =
-            "bubble-wrap " +
-            (
-                message.sender === "department"
-                    ? "department"
-                    : "student"
-            );
+        const result = await response.json();
 
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.textContent = message.message;
+        if (!response.ok) {
+            throw new Error(result.message || "Could not load messages.");
+        }
 
-        const timestamp = document.createElement("span");
-        timestamp.className = "time";
-        timestamp.textContent = message.time || "";
+        const messages = result.messages || [];
 
-        wrapper.append(bubble, timestamp);
+        if (messages.length === 0) {
 
-        container.append(wrapper);
+            const emptyMessage = document.createElement("p");
+
+            emptyMessage.textContent = "No messages yet.";
+
+            container.append(emptyMessage);
+
+            return;
+        }
+
+        for (const message of messages) {
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className =
+                "bubble-wrap " +
+                (
+                    message.sender === "department"
+                        ? "department"
+                        : "student"
+                );
+
+            const bubble = document.createElement("div");
+
+            bubble.className = "bubble";
+
+            bubble.textContent = message.message;
+
+            const timestamp = document.createElement("span");
+
+            timestamp.className = "time";
+
+            timestamp.textContent =
+                message.name
+                    ? `${message.name} • ${message.time || ""}`
+                    : message.time || "";
+
+            wrapper.append(bubble, timestamp);
+
+            container.append(wrapper);
+
+        }
+
+        container.scrollTop = container.scrollHeight;
+
+    } catch (error) {
+
+        console.error("Message loading failed:", error);
+
+        container.textContent = "Unable to load this conversation.";
 
     }
-
-    container.scrollTop = container.scrollHeight;
 
 }
 
@@ -616,34 +660,68 @@ $("back").addEventListener("click", () => {
 // SAVE COMPLAINT STATUS
 // ====================================
 
-$("save-status").addEventListener("click", () => {
+$("save-status").addEventListener("click", async () => {
 
     if (!currentId) {
         return;
     }
 
-    state.statuses ??= {};
+    const newStatus = $("status-select").value;
 
-    state.statuses[currentId] =
-        $("status-select").value;
+    try {
 
-    if (persist()) {
+        const response = await fetch(
+            `/api/staff/complaints/${encodeURIComponent(currentId)}/status`,
+            {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
 
-        openTicket(currentId);
+        const result = await response.json();
 
-        $("notice").textContent =
-            "Demo status saved in this browser.";
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update status.");
+        }
+
+        // Update the frontend copy using the backend response
+        const index = complaintsData.findIndex(
+            complaint => complaint.id === currentId
+        );
+
+        if (index !== -1) {
+            complaintsData[index] = result.complaint;
+        }
+
+        const savedId = currentId;
+
+        openTicket(savedId);
+
+        $("notice").textContent = "Complaint status updated successfully.";
+
+    } catch (error) {
+
+        console.error("Status update failed:", error);
+
+        $("notice").textContent = error.message;
 
     }
 
 });
 
 
+
 // ====================================
 // SEND STAFF REPLY
 // ====================================
 
-$("reply-form").addEventListener("submit", (event) => {
+$("reply-form").addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
@@ -654,35 +732,57 @@ $("reply-form").addEventListener("submit", (event) => {
     const message = $("reply-text").value.trim();
 
     if (message.length < 2) {
+        $("notice").textContent = "Please enter a message.";
         return;
     }
 
-    state.messages ??= {};
+    const submitButton = $("reply-form").querySelector(
+        'button[type="submit"]'
+    );
 
-    state.messages[currentId] ??= [];
+    submitButton.disabled = true;
 
-    state.messages[currentId].push({
+    try {
 
-        sender: "department",
-
-        message: message,
-
-        time: new Date().toLocaleString("en-GB")
-
-    });
-
-    if (persist()) {
-
-        const complaint = allComplaints().find(
-            (item) => item.id === currentId
+        const response = await fetch(
+            `/api/staff/complaints/${encodeURIComponent(currentId)}/messages`,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message
+                })
+            }
         );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not send reply.");
+        }
 
         $("reply-text").value = "";
 
-        renderMessages(complaint);
+        const complaint = allComplaints().find(
+            item => item.id === currentId
+        );
 
-        $("notice").textContent =
-            "Demo reply saved locally (not delivered to student).";
+        await renderMessages(complaint);
+
+        $("notice").textContent = "Reply sent successfully.";
+
+    } catch (error) {
+
+        console.error("Reply failed:", error);
+
+        $("notice").textContent = error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
 
     }
 
