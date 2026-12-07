@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Login | GISMA Support</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-labelledby="login-title">
+            <img class="logo" src="../images/log.png" alt="GISMA University of Applied Sciences">
+            <h1 id="login-title">Administrator Login</h1>
+            <p class="subtitle">Sign in to manage departments, staff, and support operations.</p>
+            <form id="admin-login-form">
+                <label for="admin-id">Administrator ID</label>
+                <input id="admin-id" name="adminId" type="text" autocomplete="username" placeholder="e.g. ADM-1001" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <p id="login-error" class="error" role="alert" aria-live="polite"></p>
+                <button type="submit" id="sign-in">Sign In →</button>
+            </form>
+            <p class="help">Administrator credentials are configured on the backend.</p>
+        </section>
+    </main>
+    <script src="login.js"></script>
+</body>
+</html>

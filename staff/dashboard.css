@@ -31,3 +31,37 @@
     font-weight: 500;
     letter-spacing: 0.3px;
 }
+
+/* ====================================
+   STAFF LOGOUT BUTTON
+==================================== */
+
+.staff-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 12px 14px;
+
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.staff-logout-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.staff-logout-btn:focus-visible {
+    outline: 2px solid #b6ff00;
+    outline-offset: 3px;
+}

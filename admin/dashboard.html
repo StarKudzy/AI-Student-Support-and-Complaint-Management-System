@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Administrator Dashboard | GISMA Support</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <!-- ====================================
+         MAIN LAYOUT
+    ==================================== -->
+    <div class="layout">
+
+        <!-- ====================================
+             ADMIN SIDEBAR
+        ==================================== -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- GISMA BRANDING -->
+            <div class="brand">
+
+                <img
+                    src="../images/log.png"
+                    alt="GISMA University of Applied Sciences"
+                >
+
+                <p>Administration Portal</p>
+
+            </div>
+
+            <!-- ADMIN NAVIGATION -->
+            <nav aria-label="Administrator navigation">
+
+                <button
+                    class="nav active"
+                    data-view="overview"
+                    type="button"
+                >
+                    ▦ <span>Dashboard</span>
+                </button>
+
+                <button
+                    class="nav"
+                    data-view="staff"
+                    type="button"
+                >
+                    ♙ <span>Staff Management</span>
+                </button>
+
+                <button
+                    class="nav"
+                    data-view="departments"
+                    type="button"
+                >
+                    ▣ <span>Departments</span>
+                </button>
+
+                <button
+                    class="nav"
+                    data-view="complaints"
+                    type="button"
+                >
+                    ☷ <span>All Complaints</span>
+                </button>
+
+            </nav>
+
+            <!-- LOGOUT BUTTON -->
+            <button
+                type="button"
+                class="logout"
+                id="logout"
+            >
+                ↪ Log Out
+            </button>
+
+        </aside>
+
+
+        <!-- ====================================
+             MAIN CONTENT AREA
+        ==================================== -->
+        <div class="main-area">
+
+            <!-- TOP NAVIGATION -->
+            <header class="topbar">
+
+                <!-- MOBILE MENU -->
+                <button
+                    class="menu-toggle"
+                    id="menu-toggle"
+                    type="button"
+                    aria-label="Open navigation"
+                >
+                    ☰
+                </button>
+
+                <!-- WORKSPACE TITLE -->
+                <div class="top-title">
+
+                    Administration Workspace
+
+                    <span class="tag">STARTER</span>
+
+                </div>
+
+                <!-- ADMIN ACCOUNT -->
+                <div class="account">
+
+                    <span class="avatar">AD</span>
+
+                    <div>
+
+                        <strong id="admin-name">
+                            Administrator
+                        </strong>
+
+                        <small>
+                            System Administrator
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- ====================================
+                 PAGE CONTENT
+            ==================================== -->
+            <main class="content">
+
+                <!-- PAGE HEADING -->
+                <div class="page-heading">
+
+                    <h1 id="page-title">
+                        Administrator Dashboard
+                    </h1>
+
+                    <p>
+                        Manage university support operations
+                        from one place.
+                    </p>
+
+                </div>
+
+
+                <!-- ====================================
+                     DASHBOARD OVERVIEW
+                ==================================== -->
+                <section
+                    id="overview-view"
+                    class="view"
+                >
+
+                    <!-- STATISTICS CARDS -->
+                    <div class="stats">
+
+                        <article>
+
+                            <span>Total Demo Complaints</span>
+
+                            <strong>4</strong>
+
+                            <small>
+                                Sample frontend data
+                            </small>
+
+                        </article>
+
+                        <article>
+
+                            <span>Departments</span>
+
+                            <strong>6</strong>
+
+                            <small>
+                                Configured list
+                            </small>
+
+                        </article>
+
+                        <article>
+
+                            <span>Staff Accounts</span>
+
+                            <strong>1</strong>
+
+                            <small>
+                                Temporary backend demo account
+                            </small>
+
+                        </article>
+
+                        <article>
+
+                            <span>Pending Actions</span>
+
+                            <strong>—</strong>
+
+                            <small>
+                                Database not connected
+                            </small>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- SYSTEM SETUP -->
+                    <div class="panel">
+
+                        <h2>System Setup</h2>
+
+                        <p>
+                            The administrator session is connected
+                            to the backend. Staff management,
+                            complaint oversight, and department
+                            changes will become functional after
+                            their protected database APIs are added.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                     STAFF MANAGEMENT
+                ==================================== -->
+                <section
+                    id="staff-view"
+                    class="view"
+                    hidden
+                >
+
+                    <div class="panel">
+
+                        <h2>Staff Management</h2>
+
+                        <p>
+                            Staff account creation and deactivation
+                            are not yet enabled. The next backend
+                            step is to store staff accounts with
+                            hashed passwords and assign their
+                            departments.
+                        </p>
+
+                        <button
+                            disabled
+                            title="Database API not connected yet"
+                        >
+                            + Create Staff Account (coming next)
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                     DEPARTMENTS
+                ==================================== -->
+                <section
+                    id="departments-view"
+                    class="view"
+                    hidden
+                >
+
+                    <div class="panel">
+
+                        <h2>Departments</h2>
+
+                        <ul>
+                            <li>Student Finance</li>
+                            <li>IT Support</li>
+                            <li>Registry</li>
+                            <li>Examinations</li>
+                            <li>Student Services</li>
+                            <li>General Support</li>
+                        </ul>
+
+                        <p>
+                            Departments are displayed as
+                            demonstration data until the
+                            database is connected.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                     ALL COMPLAINTS
+                ==================================== -->
+                <section
+                    id="complaints-view"
+                    class="view"
+                    hidden
+                >
+
+                    <div class="panel">
+
+                        <h2>All Complaints</h2>
+
+                        <p>
+                            University-wide complaint oversight
+                            requires a protected administrator API.
+                            Complaint data is not loaded from the
+                            student browser, as that would not be
+                            a secure, reliable shared data source.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================
+         JAVASCRIPT
+    ==================================== -->
+    <script src="dashboard.js"></script>
+
+</body>
+
+</html>

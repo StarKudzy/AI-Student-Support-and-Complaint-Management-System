@@ -138,7 +138,7 @@ function readState() {
 
 let state = readState();
 
-let department = "Student Finance";
+let department = "";
 
 let view = "overview";
 
@@ -741,6 +741,100 @@ $("menu-toggle").addEventListener("click", () => {
 // The department is fixed to Student Finance for this demo.
 // Later, it will come from the authenticated staff account.
 
-$("staff-department-label").textContent = department;
+// ====================================
+// INITIALIZE AUTHENTICATED STAFF
+// ====================================
 
-setView("overview");
+async function initializeStaffDashboard() {
+
+    try {
+
+        const response = await fetch("/api/staff/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+
+            window.location.replace("/staff/login.html");
+
+            return;
+
+        }
+
+        const data = await response.json();
+
+        const staff = data.user;
+
+        department = staff.department;
+
+        // Display assigned department
+        $("staff-department-label").textContent =
+            staff.department;
+
+        // Display staff member's name
+        document.querySelector(
+            ".topbar-user strong"
+        ).textContent = staff.name;
+
+        // Load the department dashboard
+        setView("overview");
+
+    } catch (error) {
+
+        console.error("Authentication check failed:", error);
+
+        window.location.replace("/staff/login.html");
+
+    }
+
+}
+
+initializeStaffDashboard();
+
+
+
+// ====================================
+// STAFF LOGOUT
+// ====================================
+
+const logoutButton =
+    document.getElementById("staff-logout");
+
+if (logoutButton) {
+
+    logoutButton.addEventListener("click", async () => {
+
+        logoutButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/staff/logout",
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Logout request failed");
+            }
+
+            // Return to staff login
+            window.location.replace("/staff/login.html");
+
+        } catch (error) {
+
+            console.error("Logout failed:", error);
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+
+            logoutButton.disabled = false;
+
+        }
+
+    });
+
+}
