@@ -1,0 +1,351 @@
+/* ====================================
+   ROOT VARIABLES
+==================================== */
+
+:root {
+    --dark: #003b24;
+    --lime: #b6ff00;
+    --muted: #6a7e71;
+}
+
+
+/* ====================================
+   GLOBAL STYLES
+==================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f6f9f7;
+    color: var(--dark);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ====================================
+   MAIN LAYOUT
+==================================== */
+
+.layout {
+    display: flex;
+    min-height: 100dvh;
+}
+
+
+/* ====================================
+   SIDEBAR
+==================================== */
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background: var(--dark);
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 28px 14px 18px;
+}
+
+
+/* ====================================
+   GISMA BRANDING
+==================================== */
+
+.brand {
+    text-align: center;
+    padding-bottom: 38px;
+}
+
+.brand img {
+    max-width: 190px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.brand p {
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+
+/* ====================================
+   SIDEBAR NAVIGATION
+==================================== */
+
+.sidebar nav {
+    display: grid;
+    gap: 8px;
+}
+
+.nav,
+.logout {
+    border: 0;
+    background: transparent;
+    color: white;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    padding: 15px 16px;
+    border-radius: 10px;
+}
+
+.nav {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.nav.active {
+    background: var(--lime);
+    color: var(--dark);
+    font-weight: bold;
+}
+
+.nav:hover:not(.active),
+.logout:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.logout {
+    margin-top: auto;
+}
+
+
+/* ====================================
+   MAIN CONTENT AREA
+==================================== */
+
+.main-area {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ====================================
+   TOP NAVIGATION
+==================================== */
+
+.topbar {
+    min-height: 82px;
+    background: white;
+    border-bottom: 1px solid #e3ebe5;
+
+    padding: 12px 30px;
+
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.top-title {
+    font-weight: 700;
+}
+
+.tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #edf6e9;
+    margin-left: 8px;
+}
+
+
+/* ====================================
+   ADMINISTRATOR ACCOUNT
+==================================== */
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.account small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--dark);
+    font-weight: 700;
+}
+
+
+/* ====================================
+   PAGE CONTENT
+==================================== */
+
+.content {
+    padding: 32px;
+    max-width: 1540px;
+    margin: 0 auto;
+}
+
+
+/* ====================================
+   PAGE HEADING
+==================================== */
+
+.page-heading h1 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 3vw, 30px);
+}
+
+.page-heading p {
+    color: var(--muted);
+    margin: 0 0 28px;
+}
+
+
+/* ====================================
+   STATISTICS CARDS
+==================================== */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stats article,
+.panel {
+    border: 1px solid #e0e9e2;
+    border-radius: 16px;
+    background: white;
+    padding: 24px;
+}
+
+.stats article {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.stats span,
+.stats small,
+.panel p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.stats strong {
+    font-size: 29px;
+}
+
+
+/* ====================================
+   CONTENT PANELS
+==================================== */
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+.panel button {
+    background: var(--lime);
+    border: 0;
+    padding: 13px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.panel button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.panel li {
+    padding: 5px 0;
+}
+
+
+/* ====================================
+   MOBILE MENU BUTTON
+==================================== */
+
+.menu-toggle {
+    display: none;
+    background: transparent;
+    border: 0;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+
+/* ====================================
+   TABLET RESPONSIVENESS
+==================================== */
+
+@media (max-width: 1100px) {
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ====================================
+   MOBILE RESPONSIVENESS
+==================================== */
+
+@media (max-width: 750px) {
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 20;
+
+        transform: translateX(-100%);
+        transition: transform 0.2s;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .topbar {
+        padding: 14px 18px;
+    }
+
+    .top-title {
+        font-size: 13px;
+    }
+
+    .content {
+        padding: 20px 14px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+}
