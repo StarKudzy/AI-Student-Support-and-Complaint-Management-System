@@ -7,11 +7,13 @@ const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
+const mongoose = require("mongoose");
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 const PROJECT_ROOT = path.join(__dirname, "..");
+const FRONTEND_ROOT = path.join(PROJECT_ROOT, "frontend");
 
 // ====================================
 // CONFIGURATION
@@ -19,15 +21,14 @@ const PROJECT_ROOT = path.join(__dirname, "..");
 
 const requiredVariables = [
     "SESSION_SECRET",
-
     "DEMO_STAFF_ID",
     "DEMO_STAFF_PASSWORD",
     "DEMO_STAFF_NAME",
     "DEMO_STAFF_DEPARTMENT",
-
     "DEMO_ADMIN_ID",
     "DEMO_ADMIN_PASSWORD",
-    "DEMO_ADMIN_NAME"
+    "DEMO_ADMIN_NAME",
+    "MONGODB_URI"
 ];
 
 for (const name of requiredVariables) {
@@ -62,7 +63,9 @@ app.use(session({
 // DEMONSTRATION ACCOUNTS
 // ====================================
 
-let demoStaff;
+let staffAccounts = [];
+let demoAdmin;
+
 // ====================================
 // DEMONSTRATION COMPLAINT DATA
 // ====================================
@@ -116,10 +119,51 @@ let complaintMessages = {
         }
     ]
 };
-let demoAdmin;
 
 // ====================================
-// STAFF AUTHENTICATION
+// STUDENT DATABASE MODEL
+// ====================================
+
+const studentSchema = new mongoose.Schema({
+    fullName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    studentId: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        uppercase: true
+    },
+
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        lowercase: true
+    },
+
+    passwordHash: {
+        type: String,
+        required: true
+    },
+
+    role: {
+        type: String,
+        default: "student"
+    }
+}, {
+    timestamps: true
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+// ====================================
+// AUTHENTICATION MIDDLEWARE
 // ====================================
 
 function requireStaff(req, res, next) {
@@ -140,10 +184,6 @@ function requireStaff(req, res, next) {
     next();
 }
 
-// ====================================
-// ADMIN AUTHENTICATION
-// ====================================
-
 function requireAdmin(req, res, next) {
 
     if (
@@ -156,6 +196,24 @@ function requireAdmin(req, res, next) {
 
         return res.status(401).json({
             message: "Administrator authentication required."
+        });
+    }
+
+    next();
+}
+
+function requireStudent(req, res, next) {
+
+    if (
+        !req.session.user ||
+        req.session.user.role !== "student"
+    ) {
+        if (req.path.endsWith(".html")) {
+            return res.redirect("/");
+        }
+
+        return res.status(401).json({
+            message: "Student authentication required."
         });
     }
 
@@ -178,6 +236,204 @@ const loginLimiter = rateLimit({
 });
 
 // ====================================
+// STUDENT REGISTRATION
+// ====================================
+
+app.post("/api/student/register", loginLimiter, async (req, res) => {
+
+    try {
+        const {
+            fullName,
+            studentId,
+            email,
+            password
+        } = req.body || {};
+
+        if (
+            typeof fullName !== "string" ||
+            typeof studentId !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !fullName.trim() ||
+            !studentId.trim() ||
+            !email.trim() ||
+            password.length < 8
+        ) {
+            return res.status(400).json({
+                message: "Please provide all required details. Password must contain at least 8 characters."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedStudentId = studentId.trim().toUpperCase();
+
+        const existingStudent = await Student.findOne({
+            $or: [
+                { email: normalizedEmail },
+                { studentId: normalizedStudentId }
+            ]
+        });
+
+        if (existingStudent) {
+            return res.status(409).json({
+                message: "An account with this email or student ID already exists."
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        await Student.create({
+            fullName: fullName.trim(),
+            studentId: normalizedStudentId,
+            email: normalizedEmail,
+            passwordHash
+        });
+
+        res.status(201).json({
+            message: "Registration successful! You can now log in."
+        });
+
+    } catch (error) {
+        console.error("Student registration error:", error);
+
+        res.status(500).json({
+            message: "Unable to complete registration."
+        });
+    }
+
+});
+
+// ====================================
+// STUDENT LOGIN
+// ====================================
+
+app.post("/api/student/login", loginLimiter, async (req, res) => {
+
+    try {
+        const { email, password } = req.body || {};
+
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
+            return res.status(400).json({
+                message: "Please provide your email and password."
+            });
+        }
+
+        const student = await Student.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!student) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        const validPassword = await bcrypt.compare(
+            password,
+            student.passwordHash
+        );
+
+        if (!validPassword) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        req.session.regenerate(error => {
+
+            if (error) {
+                return res.status(500).json({
+                    message: "Unable to start login session."
+                });
+            }
+
+            req.session.user = {
+                id: student._id.toString(),
+                studentId: student.studentId,
+                name: student.fullName,
+                email: student.email,
+                role: "student"
+            };
+
+            req.session.save(saveError => {
+
+                if (saveError) {
+                    return res.status(500).json({
+                        message: "Unable to save login session."
+                    });
+                }
+
+                res.json({
+                    message: "Login successful.",
+                    user: req.session.user
+                });
+
+            });
+
+        });
+
+    } catch (error) {
+        console.error("Student login error:", error);
+
+        res.status(500).json({
+            message: "Unable to log in."
+        });
+    }
+
+});
+
+// ====================================
+// CURRENT STUDENT
+// ====================================
+
+app.get("/api/student/me", requireStudent, (req, res) => {
+
+    res.json({
+        user: req.session.user
+    });
+
+});
+
+// ====================================
+// STUDENT LOGOUT
+// ====================================
+
+app.post("/api/student/logout", requireStudent, (req, res) => {
+
+    req.session.destroy(error => {
+
+        if (error) {
+            return res.status(500).json({
+                message: "Logout failed."
+            });
+        }
+
+        res.clearCookie("gisma_staff_session");
+
+        res.json({
+            message: "Logged out successfully."
+        });
+
+    });
+
+});
+
+// ====================================
+// PROTECT STUDENT DASHBOARD
+// ====================================
+
+app.get("/dashboard.html", requireStudent, (req, res) => {
+
+    res.sendFile(
+        path.join(FRONTEND_ROOT, "dashboard.html")
+    );
+
+});
+
+// ====================================
 // STAFF LOGIN
 // ====================================
 
@@ -195,24 +451,31 @@ app.post("/api/staff/login", loginLimiter, async (req, res) => {
         });
     }
 
-    const validId =
-        staffId.trim().toUpperCase() === demoStaff.staffId;
-
-    const validPassword = await bcrypt.compare(
-        password,
-        demoStaff.passwordHash
+    const staff = staffAccounts.find(
+        account =>
+            account.staffId === staffId.trim().toUpperCase()
     );
 
-    const validDepartment =
-        department === demoStaff.department;
-
-    if (!validId || !validPassword || !validDepartment) {
+    if (!staff || !staff.active) {
         return res.status(401).json({
             message: "Invalid Staff ID, password or department."
         });
     }
 
-    req.session.regenerate((error) => {
+    const validPassword = await bcrypt.compare(
+        password,
+        staff.passwordHash
+    );
+
+    const validDepartment = department === staff.department;
+
+    if (!validPassword || !validDepartment) {
+        return res.status(401).json({
+            message: "Invalid Staff ID, password or department."
+        });
+    }
+
+    req.session.regenerate(error => {
 
         if (error) {
             return res.status(500).json({
@@ -221,13 +484,13 @@ app.post("/api/staff/login", loginLimiter, async (req, res) => {
         }
 
         req.session.user = {
-            staffId: demoStaff.staffId,
-            name: demoStaff.name,
-            department: demoStaff.department,
+            staffId: staff.staffId,
+            name: staff.name,
+            department: staff.department,
             role: "staff"
         };
 
-        req.session.save((saveError) => {
+        req.session.save(saveError => {
 
             if (saveError) {
                 return res.status(500).json({
@@ -275,7 +538,6 @@ app.get("/api/staff/complaints", requireStaff, (req, res) => {
 
 });
 
-
 // ====================================
 // UPDATE COMPLAINT STATUS
 // ====================================
@@ -301,9 +563,10 @@ app.patch("/api/staff/complaints/:id/status", requireStaff, (req, res) => {
         item => item.id === req.params.id
     );
 
-    if (!complaint ||
-        complaint.department !== req.session.user.department) {
-
+    if (
+        !complaint ||
+        complaint.department !== req.session.user.department
+    ) {
         return res.status(404).json({
             message: "Complaint not found."
         });
@@ -317,7 +580,6 @@ app.patch("/api/staff/complaints/:id/status", requireStaff, (req, res) => {
     });
 
 });
-
 
 // ====================================
 // SEND STAFF REPLY
@@ -341,9 +603,10 @@ app.post("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
         item => item.id === req.params.id
     );
 
-    if (!complaint ||
-        complaint.department !== req.session.user.department) {
-
+    if (
+        !complaint ||
+        complaint.department !== req.session.user.department
+    ) {
         return res.status(404).json({
             message: "Complaint not found."
         });
@@ -367,7 +630,6 @@ app.post("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
 
 });
 
-
 // ====================================
 // GET COMPLAINT CONVERSATION
 // ====================================
@@ -378,9 +640,10 @@ app.get("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
         item => item.id === req.params.id
     );
 
-    if (!complaint ||
-        complaint.department !== req.session.user.department) {
-
+    if (
+        !complaint ||
+        complaint.department !== req.session.user.department
+    ) {
         return res.status(404).json({
             message: "Complaint not found."
         });
@@ -398,7 +661,7 @@ app.get("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
 
 app.post("/api/staff/logout", requireStaff, (req, res) => {
 
-    req.session.destroy((error) => {
+    req.session.destroy(error => {
 
         if (error) {
             return res.status(500).json({
@@ -423,7 +686,7 @@ app.post("/api/staff/logout", requireStaff, (req, res) => {
 app.get("/staff/dashboard.html", requireStaff, (req, res) => {
 
     res.sendFile(
-        path.join(PROJECT_ROOT, "staff", "dashboard.html")
+        path.join(FRONTEND_ROOT, "staff", "dashboard.html")
     );
 
 });
@@ -459,7 +722,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res) => {
         });
     }
 
-    req.session.regenerate((error) => {
+    req.session.regenerate(error => {
 
         if (error) {
             return res.status(500).json({
@@ -473,7 +736,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res) => {
             role: "admin"
         };
 
-        req.session.save((saveError) => {
+        req.session.save(saveError => {
 
             if (saveError) {
                 return res.status(500).json({
@@ -505,12 +768,124 @@ app.get("/api/admin/me", requireAdmin, (req, res) => {
 });
 
 // ====================================
+// GET ALL STAFF ACCOUNTS (ADMIN)
+// ====================================
+
+app.get("/api/admin/staff", requireAdmin, (req, res) => {
+
+    const staff = staffAccounts.map(account => ({
+        staffId: account.staffId,
+        name: account.name,
+        department: account.department,
+        active: account.active
+    }));
+
+    res.json({ staff });
+
+});
+
+// ====================================
+// CREATE STAFF ACCOUNT (ADMIN)
+// ====================================
+
+app.post("/api/admin/staff", requireAdmin, async (req, res) => {
+
+    const {
+        staffId,
+        name,
+        password,
+        department
+    } = req.body || {};
+
+    const allowedDepartments = [
+        "Student Finance",
+        "IT Support",
+        "Registry",
+        "Examinations",
+        "Student Services",
+        "General Support"
+    ];
+
+    if (
+        typeof staffId !== "string" ||
+        typeof name !== "string" ||
+        typeof password !== "string" ||
+        typeof department !== "string" ||
+        !staffId.trim() ||
+        !name.trim() ||
+        password.length < 8 ||
+        !allowedDepartments.includes(department)
+    ) {
+        return res.status(400).json({
+            message: "Provide a valid Staff ID, name, password of at least 8 characters and department."
+        });
+    }
+
+    const normalizedId = staffId.trim().toUpperCase();
+
+    const existingStaff = staffAccounts.some(
+        account => account.staffId === normalizedId
+    );
+
+    if (existingStaff) {
+        return res.status(409).json({
+            message: "A staff account with this ID already exists."
+        });
+    }
+
+    try {
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        const newStaff = {
+            staffId: normalizedId,
+            name: name.trim(),
+            department,
+            passwordHash,
+            active: true
+        };
+
+        staffAccounts.push(newStaff);
+
+        res.status(201).json({
+            message: "Staff account created successfully.",
+
+            staff: {
+                staffId: newStaff.staffId,
+                name: newStaff.name,
+                department: newStaff.department,
+                active: newStaff.active
+            }
+        });
+
+    } catch (error) {
+        console.error("Staff account creation failed:", error);
+
+        res.status(500).json({
+            message: "Unable to create staff account."
+        });
+    }
+
+});
+
+// ====================================
+// GET ALL COMPLAINTS (ADMIN)
+// ====================================
+
+app.get("/api/admin/complaints", requireAdmin, (req, res) => {
+
+    res.json({
+        complaints
+    });
+
+});
+
+// ====================================
 // ADMINISTRATOR LOGOUT
 // ====================================
 
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
 
-    req.session.destroy((error) => {
+    req.session.destroy(error => {
 
         if (error) {
             return res.status(500).json({
@@ -535,7 +910,19 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
 app.get("/admin/dashboard.html", requireAdmin, (req, res) => {
 
     res.sendFile(
-        path.join(PROJECT_ROOT, "admin", "dashboard.html")
+        path.join(FRONTEND_ROOT, "admin", "dashboard.html")
+    );
+
+});
+
+// ====================================
+// SERVE LANDING PAGE
+// ====================================
+
+app.get("/", (req, res) => {
+
+    res.sendFile(
+        path.join(FRONTEND_ROOT, "index.html")
     );
 
 });
@@ -544,7 +931,7 @@ app.get("/admin/dashboard.html", requireAdmin, (req, res) => {
 // SERVE FRONTEND FILES
 // ====================================
 
-app.use(express.static(PROJECT_ROOT, {
+app.use(express.static(FRONTEND_ROOT, {
     dotfiles: "deny",
     index: false
 }));
@@ -555,17 +942,24 @@ app.use(express.static(PROJECT_ROOT, {
 
 async function startServer() {
 
+    await mongoose.connect(process.env.MONGODB_URI);
+
+    console.log("MongoDB connected successfully.");
+
     const staffPasswordHash = await bcrypt.hash(
         process.env.DEMO_STAFF_PASSWORD,
         12
     );
 
-    demoStaff = {
-        staffId: process.env.DEMO_STAFF_ID.toUpperCase(),
-        name: process.env.DEMO_STAFF_NAME,
-        department: process.env.DEMO_STAFF_DEPARTMENT,
-        passwordHash: staffPasswordHash
-    };
+    staffAccounts = [
+        {
+            staffId: process.env.DEMO_STAFF_ID.trim().toUpperCase(),
+            name: process.env.DEMO_STAFF_NAME,
+            department: process.env.DEMO_STAFF_DEPARTMENT,
+            passwordHash: staffPasswordHash,
+            active: true
+        }
+    ];
 
     const adminPasswordHash = await bcrypt.hash(
         process.env.DEMO_ADMIN_PASSWORD,
@@ -588,4 +982,7 @@ async function startServer() {
 
 }
 
-startServer().catch(console.error);
+startServer().catch(error => {
+    console.error("Backend startup failed:", error);
+    process.exit(1);
+});
