@@ -18,6 +18,7 @@
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
     "mongoose": "^9.13.4",
-    "nodemailer": "^10.6.7"
+    "nodemailer": "^10.6.7",
+    "socket.io": "^4.8.4"
   }
 }

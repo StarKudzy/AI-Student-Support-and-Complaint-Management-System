@@ -1,44 +1,44 @@
+
 // ====================================
-// SAMPLE COMPLAINT DATA
+// STUDENT COMPLAINT DATA
 // ====================================
 
-const complaints = [
+let complaints = [];
 
-    {
-        id: "GIS-1045",
-        subject: "Tuition Payment Issue",
-        department: "Student Finance",
-        status: "action",
-        date: "24 Nov 2026"
-    },
 
-    {
-        id: "GIS-1044",
-        subject: "Student Portal Login",
-        department: "IT Support",
-        status: "progress",
-        date: "23 Nov 2026"
-    },
+// ====================================
+// LOAD STUDENT COMPLAINTS FROM DATABASE
+// ====================================
 
-    {
-        id: "GIS-1043",
-        subject: "Enrollment Documents",
-        department: "Registry",
-        status: "resolved",
-        date: "21 Nov 2026"
-    },
+async function loadDashboardComplaints() {
 
-    {
-        id: "GIS-1042",
-        subject: "Examination Results",
-        department: "Examinations",
-        status: "resolved",
-        date: "20 Nov 2026"
+    try {
+
+        const response = await fetch("/api/student/complaints", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load complaints.");
+        }
+
+        const data = await response.json();
+
+        complaints = data.complaints || [];
+
+        updateStatistics();
+
+        displayComplaints();
+
+    } catch (error) {
+
+        console.error("Dashboard complaints error:", error);
+
     }
 
-];
-
-
+}
 // ====================================
 // SELECT ELEMENTS
 // ====================================
@@ -58,6 +58,32 @@ const noComplaints =
 
 // Current complaint filter
 let currentFilter = "all";
+
+
+// ====================================
+// HEADER SEARCH TOGGLE
+// ====================================
+
+const searchToggle = document.getElementById("search-toggle");
+const searchContainer = document.getElementById("search-container");
+
+searchToggle?.addEventListener("click", () => {
+
+    const isOpen = searchContainer.classList.toggle("search-open");
+
+    searchToggle.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+    );
+
+    if (isOpen) {
+        searchInput.focus();
+    } else {
+        searchInput.value = "";
+        displayComplaints();
+    }
+
+});
 
 
 // ====================================
@@ -275,13 +301,13 @@ searchInput.addEventListener("input", () => {
 
 
 // ====================================
-// OPEN COMPLAINT DETAILS
+// OPEN COMPLAINT CONVERSATION
 // ====================================
 
 function openComplaint(complaintId) {
 
     window.location.href =
-        "complaint-details.html?id=" +
+        "complaints.html?id=" +
         encodeURIComponent(complaintId);
 
 }
@@ -297,12 +323,114 @@ document.getElementById("view-action-btn")
         openComplaint("GIS-1045");
 
     });
-
-
 // ====================================
 // INITIALIZE DASHBOARD
 // ====================================
 
-updateStatistics();
+loadDashboardComplaints();
 
-changeFilter("all");
+
+// ====================================
+// LOAD LOGGED-IN STUDENT ACCOUNT
+// ====================================
+
+async function loadStudentAccount() {
+
+    try {
+
+        const response = await fetch("/api/student/me", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (response.status === 401) {
+            window.location.replace("/");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load student account.");
+        }
+
+        const data = await response.json();
+        const student = data.user;
+
+        if (!student || student.role !== "student") {
+            window.location.replace("/");
+            return;
+        }
+
+        // Display actual student name
+        document.getElementById("student-name").textContent =
+            student.name;
+
+        // Display Student ID
+        document.getElementById("student-role").textContent =
+            `Student ID: ${student.studentId}`;
+
+        // Generate initials automatically
+        const initials = student.name
+            .trim()
+            .split(/\s+/)
+            .map(part => part.charAt(0))
+            .join("")
+            .substring(0, 2)
+            .toUpperCase();
+
+        document.getElementById("student-avatar").textContent =
+            initials;
+
+    } catch (error) {
+
+        console.error("Student account error:", error);
+
+    }
+
+}
+
+
+// ====================================
+// STUDENT LOGOUT
+// ====================================
+
+document.getElementById("logout-link")
+    ?.addEventListener("click", async event => {
+
+        event.preventDefault();
+
+        const logoutLink = event.currentTarget;
+
+        logoutLink.textContent = "Logging out...";
+
+        try {
+
+            const response = await fetch("/api/student/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Logout failed.");
+            }
+
+            window.location.replace("/");
+
+        } catch (error) {
+
+            console.error("Logout error:", error);
+
+            logoutLink.textContent = "↪ Log Out";
+
+            alert("Unable to log out. Please try again.");
+
+        }
+
+    });
+
+
+// ====================================
+// INITIALIZE STUDENT ACCOUNT
+// ====================================
+
+loadStudentAccount();

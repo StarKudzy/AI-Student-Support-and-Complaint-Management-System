@@ -4,6 +4,8 @@ require("dotenv").config();
 
 const express = require("express");
 const session = require("express-session");
+const http = require("http");
+const { Server } = require("socket.io");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
@@ -12,6 +14,10 @@ const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 
 const app = express();
+
+const server = http.createServer(app);
+
+const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 const PROJECT_ROOT = path.join(__dirname, "..");
@@ -74,7 +80,7 @@ emailTransporter.verify((error, success) => {
 
 app.use(express.json({ limit: "20kb" }));
 
-app.use(session({
+const sessionMiddleware = session({
     name: "gisma_staff_session",
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -86,7 +92,13 @@ app.use(session({
         secure: false,
         maxAge: 1000 * 60 * 60 * 2
     }
-}));
+});
+
+app.use(sessionMiddleware);
+
+
+// Share the Express login session with Socket.IO
+io.engine.use(sessionMiddleware);
 
 // ====================================
 // DEMONSTRATION ACCOUNTS
@@ -349,6 +361,92 @@ function requireStudent(req, res, next) {
     next();
 }
 
+
+// ====================================
+// SOCKET.IO REAL-TIME CHAT
+// ====================================
+
+io.on("connection", (socket) => {
+
+    const user = socket.request.session?.user;
+
+    // Only authenticated students and staff may connect
+    if (!user || !["student", "staff"].includes(user.role)) {
+        socket.disconnect(true);
+        return;
+    }
+
+    let currentRoom = null;
+
+    socket.on("join-complaint", async (reference) => {
+
+        try {
+
+            if (typeof reference !== "string" || !reference.trim()) {
+                socket.emit("chat-error", {
+                    message: "Invalid complaint reference."
+                });
+                return;
+            }
+
+            const complaint = await Complaint.findOne({
+                reference: reference.trim()
+            });
+
+            if (!complaint) {
+                socket.emit("chat-error", {
+                    message: "Complaint not found."
+                });
+                return;
+            }
+
+            // Students can only access their own complaints
+            if (
+                user.role === "student" &&
+                complaint.student.toString() !== user.id
+            ) {
+                socket.emit("chat-error", {
+                    message: "You are not authorised to access this complaint."
+                });
+                return;
+            }
+
+            // Staff can only access their own department's complaints
+            if (
+                user.role === "staff" &&
+                complaint.department !== user.department
+            ) {
+                socket.emit("chat-error", {
+                    message: "You are not authorised to access this complaint."
+                });
+                return;
+            }
+
+            if (currentRoom) {
+                socket.leave(currentRoom);
+            }
+
+            currentRoom = `complaint:${complaint.reference}`;
+
+            socket.join(currentRoom);
+
+            socket.emit("complaint-joined", {
+                reference: complaint.reference
+            });
+
+        } catch (error) {
+
+            console.error("Socket room error:", error);
+
+            socket.emit("chat-error", {
+                message: "Unable to join this conversation."
+            });
+
+        }
+
+    });
+
+});
 // ====================================
 // LIMIT LOGIN ATTEMPTS
 // ====================================
@@ -951,7 +1049,9 @@ app.get("/api/student/complaints/:id", requireStudent, async (req, res) => {
 });
 
 
+// ====================================
 // SEND A STUDENT MESSAGE
+// ====================================
 
 app.post("/api/student/complaints/:id/messages", requireStudent, async (req, res) => {
 
@@ -964,62 +1064,55 @@ app.post("/api/student/complaints/:id/messages", requireStudent, async (req, res
             !message.trim() ||
             message.trim().length > 5000
         ) {
-
             return res.status(400).json({
                 message: "Please enter a valid message."
             });
-
         }
 
         const complaint = await Complaint.findOne({
-
             reference: req.params.id,
-
             student: req.session.user.id
-
         });
 
         if (!complaint) {
-
             return res.status(404).json({
                 message: "Complaint not found."
             });
-
         }
 
         if (complaint.status === "resolved") {
-
             return res.status(400).json({
                 message: "This complaint has been resolved."
             });
-
         }
 
-        complaint.messages.push({
-
+        const savedMessage = {
             sender: "student",
-
             name: req.session.user.name,
-
             message: message.trim(),
-
             createdAt: new Date()
+        };
 
-        });
+        complaint.messages.push(savedMessage);
 
         await complaint.save();
 
+        const messageData = {
+            sender: savedMessage.sender,
+            name: savedMessage.name,
+            message: savedMessage.message,
+            time: savedMessage.createdAt.toLocaleString("en-GB")
+        };
+
+        // Deliver the saved message to everyone in this complaint room
+        io.to(`complaint:${complaint.reference}`).emit(
+            "new-message",
+            messageData
+        );
+
         res.status(201).json({
-
             message: "Message sent successfully.",
-
-            savedMessage: {
-                sender: "student",
-                name: req.session.user.name,
-                message: message.trim(),
-                time: new Date().toLocaleString("en-GB")
-            }
-
+            savedMessage: messageData
         });
 
     } catch (error) {
@@ -1126,133 +1219,227 @@ app.get("/api/staff/me", requireStaff, (req, res) => {
 // GET DEPARTMENT COMPLAINTS
 // ====================================
 
-app.get("/api/staff/complaints", requireStaff, (req, res) => {
+app.get("/api/staff/complaints", requireStaff, async (req, res) => {
 
-    const departmentComplaints = complaints.filter(
-        complaint =>
-            complaint.department === req.session.user.department
-    );
+    try {
 
-    res.json({
-        complaints: departmentComplaints
-    });
+        const departmentComplaints = await Complaint.find({
+            department: req.session.user.department
+        }).sort({ createdAt: -1 }).lean();
+
+        res.json({
+            complaints: departmentComplaints.map(complaint => ({
+                id: complaint.reference,
+                subject: complaint.subject,
+                department: complaint.department,
+                status: complaint.status,
+                date: complaint.createdAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }),
+                studentId: complaint.studentId,
+                description: complaint.description
+            }))
+        });
+
+    } catch (error) {
+
+        console.error("Get staff complaints error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve department complaints."
+        });
+
+    }
 
 });
+
 
 // ====================================
 // UPDATE COMPLAINT STATUS
 // ====================================
 
-app.patch("/api/staff/complaints/:id/status", requireStaff, (req, res) => {
+app.patch("/api/staff/complaints/:id/status", requireStaff, async (req, res) => {
 
-    const { status } = req.body || {};
+    try {
 
-    const allowedStatuses = [
-        "submitted",
-        "progress",
-        "action",
-        "resolved"
-    ];
+        const { status } = req.body || {};
 
-    if (!allowedStatuses.includes(status)) {
-        return res.status(400).json({
-            message: "Invalid complaint status."
+        const allowedStatuses = [
+            "submitted",
+            "progress",
+            "action",
+            "resolved"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid complaint status."
+            });
+        }
+
+        const complaint = await Complaint.findOne({
+            reference: req.params.id,
+            department: req.session.user.department
         });
-    }
 
-    const complaint = complaints.find(
-        item => item.id === req.params.id
-    );
+        if (!complaint) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
 
-    if (
-        !complaint ||
-        complaint.department !== req.session.user.department
-    ) {
-        return res.status(404).json({
-            message: "Complaint not found."
+        complaint.status = status;
+
+        await complaint.save();
+
+        res.json({
+            message: "Complaint status updated.",
+            complaint: {
+                id: complaint.reference,
+                subject: complaint.subject,
+                department: complaint.department,
+                status: complaint.status,
+                date: complaint.createdAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }),
+                studentId: complaint.studentId,
+                description: complaint.description
+            }
         });
+
+    } catch (error) {
+
+        console.error("Update complaint status error:", error);
+
+        res.status(500).json({
+            message: "Unable to update complaint status."
+        });
+
     }
-
-    complaint.status = status;
-
-    res.json({
-        message: "Complaint status updated.",
-        complaint
-    });
 
 });
+
 
 // ====================================
 // SEND STAFF REPLY
 // ====================================
 
-app.post("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
+app.post("/api/staff/complaints/:id/messages", requireStaff, async (req, res) => {
 
-    const { message } = req.body || {};
+    try {
 
-    if (
-        typeof message !== "string" ||
-        message.trim().length < 2 ||
-        message.trim().length > 5000
-    ) {
-        return res.status(400).json({
-            message: "Please enter a message between 2 and 5000 characters."
+        const { message } = req.body || {};
+
+        if (
+            typeof message !== "string" ||
+            message.trim().length < 2 ||
+            message.trim().length > 5000
+        ) {
+            return res.status(400).json({
+                message: "Please enter a message between 2 and 5000 characters."
+            });
+        }
+
+        const complaint = await Complaint.findOne({
+            reference: req.params.id,
+            department: req.session.user.department
         });
-    }
 
-    const complaint = complaints.find(
-        item => item.id === req.params.id
-    );
+        if (!complaint) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
 
-    if (
-        !complaint ||
-        complaint.department !== req.session.user.department
-    ) {
-        return res.status(404).json({
-            message: "Complaint not found."
+        if (complaint.status === "resolved") {
+            return res.status(400).json({
+                message: "This complaint has been resolved."
+            });
+        }
+
+        const savedMessage = {
+            sender: "department",
+            name: req.session.user.name,
+            message: message.trim(),
+            createdAt: new Date()
+        };
+
+        complaint.messages.push(savedMessage);
+
+        await complaint.save();
+
+        const messageData = {
+            sender: savedMessage.sender,
+            name: savedMessage.name,
+            message: savedMessage.message,
+            time: savedMessage.createdAt.toLocaleString("en-GB")
+        };
+
+        // Deliver the saved reply to the student
+        io.to(`complaint:${complaint.reference}`).emit(
+            "new-message",
+            messageData
+        );
+
+        res.status(201).json({
+            message: "Reply sent successfully.",
+            newMessage: messageData
         });
+
+    } catch (error) {
+
+        console.error("Send staff reply error:", error);
+
+        res.status(500).json({
+            message: "Unable to send reply."
+        });
+
     }
-
-    complaintMessages[complaint.id] ??= [];
-
-    const newMessage = {
-        sender: "department",
-        name: req.session.user.name,
-        message: message.trim(),
-        time: new Date().toLocaleString("en-GB")
-    };
-
-    complaintMessages[complaint.id].push(newMessage);
-
-    res.status(201).json({
-        message: "Reply sent successfully.",
-        newMessage
-    });
 
 });
+
 
 // ====================================
 // GET COMPLAINT CONVERSATION
 // ====================================
 
-app.get("/api/staff/complaints/:id/messages", requireStaff, (req, res) => {
+app.get("/api/staff/complaints/:id/messages", requireStaff, async (req, res) => {
 
-    const complaint = complaints.find(
-        item => item.id === req.params.id
-    );
+    try {
 
-    if (
-        !complaint ||
-        complaint.department !== req.session.user.department
-    ) {
-        return res.status(404).json({
-            message: "Complaint not found."
+        const complaint = await Complaint.findOne({
+            reference: req.params.id,
+            department: req.session.user.department
+        }).lean();
+
+        if (!complaint) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
+
+        res.json({
+            messages: complaint.messages.map(message => ({
+                sender: message.sender,
+                name: message.name,
+                message: message.message,
+                time: message.createdAt.toLocaleString("en-GB")
+            }))
         });
-    }
 
-    res.json({
-        messages: complaintMessages[complaint.id] || []
-    });
+    } catch (error) {
+
+        console.error("Get staff conversation error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve conversation."
+        });
+
+    }
 
 });
 
@@ -1573,13 +1760,15 @@ async function startServer() {
         passwordHash: adminPasswordHash
     };
 
-    app.listen(PORT, "127.0.0.1", () => {
+    server.listen(PORT, "127.0.0.1", () => {
 
-        console.log(
-            `GISMA backend running at http://127.0.0.1:${PORT}`
-        );
+    console.log(
+        `GISMA backend running at http://127.0.0.1:${PORT}`
+    );
 
-    });
+});
+
+   
 
 }
 

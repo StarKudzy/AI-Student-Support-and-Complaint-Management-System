@@ -53,12 +53,10 @@
         </nav>
 
         <div class="sidebar-footer">
-
-            <a href="index.html">
-                ↪ Log Out
-            </a>
-
-        </div>
+    <a href="/" id="logout-link">
+        ↪ Log Out
+    </a>
+</div>
 
     </aside>
 
@@ -66,43 +64,15 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP HEADER -->
-        <header class="topbar">
 
-            <div class="search-container">
+<!-- TOP HEADER -->
+<header class="topbar">
 
-                <span class="search-icon">⌕</span>
+    <div class="topbar-left">
 
-                <input
-                    type="search"
-                    id="global-search"
-                    placeholder="Search support or complaints..."
-                    aria-label="Search complaints">
+    
 
-            </div>
-
-            <div class="topbar-right">
-
-              
-
-                <div class="student-account">
-
-                    <div class="student-avatar">ST</div>
-
-                    <div class="student-information">
-                        <strong>Sarah Thompson</strong>
-                        <span>Student</span>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </header>
-
-
-        <!-- SUBMIT COMPLAINT BUTTON -->
-        <section class="dashboard-actions">
+        <div class="header-actions">
 
             <a href="complaints.html?view=submit"
                class="primary-button">
@@ -112,8 +82,47 @@
 
             </a>
 
-        </section>
+            <button
+                type="button"
+                class="search-toggle"
+                id="search-toggle"
+                aria-label="Open search"
+                aria-expanded="false">
 
+                <span>⌕</span>
+
+            </button>
+
+            <div class="search-container" id="search-container">
+
+                <input
+                    type="search"
+                    id="global-search"
+                    placeholder="Search complaints..."
+                    aria-label="Search complaints">
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <div class="student-account">
+
+    <div class="student-avatar" id="student-avatar">ST</div>
+
+    <div class="student-information">
+        <strong id="student-name">Loading...</strong>
+        <span id="student-role">Student</span>
+    </div>
+
+</div>
+
+    </div>
+
+</header>
 
         <!-- STATISTICS -->
         <section class="statistics"

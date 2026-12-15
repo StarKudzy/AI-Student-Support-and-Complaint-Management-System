@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GISMA Student Support</title>
-    <link rel = "stylesheet" href="style.css">
+    <link rel = "stylesheet" href="/style.css">
 </head>
-<body>
+<body class="landing-page">
     <!--Navigation Bar-->
     <header>
         <nav class = "navbar">
@@ -93,7 +93,7 @@
       </div>   
         
     </section>
-    <!-- ABOUT SECTION -->
+<!-- ABOUT SECTION -->
 <section id="about" class="about-section">
 
     <div class="section-heading reveal">
@@ -102,30 +102,81 @@
         <p>Everything you need, all in one place.</p>
     </div>
 
+    <!-- INTERACTIVE FEATURE CARDS -->
     <div class="features-container">
 
-        <div class="feature-card reveal">
+        <button class="feature-card active"
+                type="button"
+                data-feature="support"
+                aria-expanded="true">
+
             <div class="feature-icon">🎧</div>
             <h3>Get Support</h3>
             <p>Submit your concerns easily.</p>
-        </div>
+            <span class="feature-link">Explore feature →</span>
+        </button>
 
-        <div class="feature-card reveal">
+        <button class="feature-card"
+                type="button"
+                data-feature="ai"
+                aria-expanded="false">
+
             <div class="feature-icon">✦</div>
             <h3>AI-Powered</h3>
             <p>Smart complaint analysis and routing.</p>
-        </div>
+            <span class="feature-link">Explore feature →</span>
+        </button>
 
-        <div class="feature-card reveal">
+        <button class="feature-card"
+                type="button"
+                data-feature="tracking"
+                aria-expanded="false">
+
             <div class="feature-icon">📊</div>
             <h3>Track Progress</h3>
             <p>Follow your complaint status.</p>
-        </div>
+            <span class="feature-link">Explore feature →</span>
+        </button>
 
-        <div class="feature-card reveal">
+        <button class="feature-card"
+                type="button"
+                data-feature="notifications"
+                aria-expanded="false">
+
             <div class="feature-icon">✉</div>
             <h3>Stay Notified</h3>
             <p>Receive updates on your dashboard and email.</p>
+            <span class="feature-link">Explore feature →</span>
+        </button>
+
+    </div>
+
+    <!-- EXPANDABLE INFORMATION PANEL -->
+    <div class="feature-details reveal" id="feature-details">
+
+        <div class="feature-details-icon" id="feature-details-icon">
+            🎧
+        </div>
+
+        <div class="feature-details-content">
+
+            <p class="feature-details-label">STUDENT SUPPORT</p>
+
+            <h3 id="feature-details-title">
+                Get the help you need, all in one place.
+            </h3>
+
+            <p id="feature-details-description">
+                Submit your academic, financial, technical or administrative
+                concerns through one convenient student support portal.
+            </p>
+
+            <ul id="feature-details-list">
+                <li>Submit complaints and support requests.</li>
+                <li>Explain your concern in detail.</li>
+                <li>Get connected to the appropriate university department.</li>
+            </ul>
+
         </div>
 
     </div>
@@ -340,50 +391,81 @@
     ↑
 </button>
 
-
 <!-- LOGIN / REGISTRATION MODAL -->
 <div class="auth-modal" id="auth-modal" hidden>
-
     <div class="auth-box">
-
         <button class="close-auth" type="button" aria-label="Close">×</button>
-
         <h2 id="auth-title">Welcome Back</h2>
         <p>GISMA Student Support Portal</p>
 
         <form id="auth-form">
-
-            <div class="registration-fields" id="registration-fields" hidden>
-
-                <label for="full-name">Full Name</label>
-                <input id="full-name" type="text" placeholder="Enter your name">
-
+            <div class="auth-field">
                 <label for="student-id">Student ID</label>
-                <input id="student-id" type="text" placeholder="Enter your student ID">
-
+                <input
+                    id="student-id"
+                    name="studentId"
+                    type="text"
+                    placeholder="Enter your Student ID"
+                    autocomplete="username"
+                    required
+                >
             </div>
 
-            <label for="auth-email">Email Address</label>
-            <input id="auth-email" type="email"
-                   placeholder="Enter your email" required>
+            <div class="registration-fields" id="registration-fields" hidden>
+                <div class="auth-field">
+                    <label for="full-name">Full Name</label>
+                    <input
+                        id="full-name"
+                        name="fullName"
+                        type="text"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                    >
+                </div>
 
-            <label for="auth-password">Password</label>
-            <input id="auth-password" type="password"
-                   placeholder="Enter password" required>
+                <div class="auth-field auth-field-full">
+                    <label for="auth-email">GISMA Student Email</label>
+                    <input
+                        id="auth-email"
+                        name="email"
+                        type="email"
+                        placeholder="Enter your GISMA student email"
+                        autocomplete="email"
+                    >
+                </div>
+            </div>
 
-            <button type="submit" id="auth-submit">
-                Login
-            </button>
+            <div class="auth-field">
+                <label for="auth-password">Password</label>
+              <input
+    id="auth-password"
+    name="password"
+    type="password"
+    placeholder="Enter password"
+    autocomplete="new-password"
+    required
+>
+            </div>
 
+            <div id="confirm-password-wrapper" class="auth-field" hidden>
+                <label for="confirm-password">Confirm Password</label>
+                <input
+                    id="confirm-password"
+                    name="confirmPassword"
+                    type="password"
+                    placeholder="Confirm your password"
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit" id="auth-submit">Login</button>
         </form>
 
-       <output class="auth-note" id="auth-message" aria-live="polite"></output>
-
+        <output class="auth-note" id="auth-message" aria-live="polite"></output>
     </div>
-
 </div>
-    <script src = "script.js"></script>
 
+<script src="/script.js" defer></script>
 
 </body>
 </html>

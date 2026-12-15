@@ -65,3 +65,70 @@
     outline: 2px solid #b6ff00;
     outline-offset: 3px;
 }
+
+/* ====================================
+   IMPROVED SYSTEM TYPOGRAPHY
+==================================== */
+
+body {
+    font-size: 15px;
+}
+
+.sidebar .logo,
+.sidebar p {
+    font-size: 13px;
+}
+
+.nav {
+    font-size: 14px;
+}
+
+.topbar {
+    font-size: 14px;
+}
+
+#admin-name {
+    font-size: 14px;
+}
+
+#page-title {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 19px;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.stat-card h3 {
+    font-size: 27px;
+}
+
+.stat-card p {
+    font-size: 14px;
+}
+
+.complaints-table th {
+    font-size: 13px;
+}
+
+.complaints-table td {
+    font-size: 14px;
+}
+
+.status-badge {
+    font-size: 12px;
+}
+
+#complaints-count {
+    font-size: 13px;
+}

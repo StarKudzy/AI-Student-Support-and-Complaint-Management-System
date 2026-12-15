@@ -282,7 +282,121 @@ body {
     padding: 5px 0;
 }
 
+/* ====================================
+   ADMIN COMPLAINTS TABLE
+==================================== */
 
+.complaints-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.complaints-heading h2 {
+    margin-bottom: 8px;
+}
+
+.complaints-heading p {
+    margin: 0;
+}
+
+#complaints-count {
+    background: #edf6e9;
+    color: var(--dark);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#complaints-loading,
+#complaints-error {
+    padding: 16px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#complaints-error {
+    color: #b42318;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+.complaints-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.complaints-table th {
+    background: #f5f8f5;
+    color: #53675b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 15px 16px;
+    border-bottom: 1px solid #e3ebe5;
+}
+
+.complaints-table td {
+    padding: 17px 16px;
+    border-bottom: 1px solid #edf1ed;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.complaints-table tbody tr:hover {
+    background: #f8fbf8;
+}
+
+.complaints-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.complaints-table td:first-child {
+    font-weight: 700;
+    color: var(--dark);
+}
+
+/* ====================================
+   COMPLAINT STATUS BADGES
+==================================== */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-submitted {
+    background: #e8f1ff;
+    color: #2457a6;
+}
+
+.status-progress {
+    background: #f0eaff;
+    color: #6941a5;
+}
+
+.status-action {
+    background: #fff3d6;
+    color: #956000;
+}
+
+.status-resolved {
+    background: #e5f6e9;
+    color: #207443;
+}
 /* ====================================
    MOBILE MENU BUTTON
 ==================================== */

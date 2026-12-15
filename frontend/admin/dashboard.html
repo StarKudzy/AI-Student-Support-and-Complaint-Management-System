@@ -307,19 +307,42 @@
                     hidden
                 >
 
-                    <div class="panel">
+                   <div class="panel">
 
-                        <h2>All Complaints</h2>
+    <div class="complaints-heading">
+        <div>
+            <h2>All Complaints</h2>
+            <p>View and monitor complaints across all departments.</p>
+        </div>
 
-                        <p>
-                            University-wide complaint oversight
-                            requires a protected administrator API.
-                            Complaint data is not loaded from the
-                            student browser, as that would not be
-                            a secure, reliable shared data source.
-                        </p>
+        <span id="complaints-count">0 complaints</span>
+    </div>
 
-                    </div>
+    <div id="complaints-loading">
+        Loading complaints...
+    </div>
+
+    <div id="complaints-error" role="alert" hidden></div>
+
+    <div class="table-container">
+        <table class="complaints-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Subject</th>
+                    <th>Department</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="admin-complaints-list">
+                <!-- Complaints will be loaded here -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
 
                 </section>
 
