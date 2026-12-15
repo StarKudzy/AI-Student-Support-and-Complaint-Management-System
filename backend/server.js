@@ -13,6 +13,18 @@ const mongoose = require("mongoose");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 
+// ====================================
+// AI SERVICES
+// ====================================
+
+const {
+    analyzeComplaint
+} = require("./services/ai/complaintAnalyzer");
+
+const {
+    analyzeUniversityResponse
+} = require("./services/ai/responseAnalyzer");
+
 const app = express();
 
 const server = http.createServer(app);
@@ -838,6 +850,55 @@ app.get("/dashboard.html", requireStudent, (req, res) => {
 // STUDENT COMPLAINTS
 // ====================================
 
+
+// ====================================
+// ANALYSE COMPLAINT BEFORE SUBMISSION
+// ====================================
+
+app.post(
+    "/api/student/complaints/analyze",
+    requireStudent,
+    async (req, res) => {
+
+        try {
+
+            const { subject, description } = req.body || {};
+
+            if (
+                typeof subject !== "string" ||
+                typeof description !== "string" ||
+                !subject.trim() ||
+                description.trim().length < 20
+            ) {
+                return res.status(400).json({
+                    message: "Please provide a subject and a description of at least 20 characters."
+                });
+            }
+
+            const analysis = await analyzeComplaint({
+                subject: subject.trim(),
+                description: description.trim()
+            });
+
+            res.json({
+                message: "Complaint analysis completed.",
+                analysis
+            });
+
+        } catch (error) {
+
+            console.error("Complaint AI analysis error:", error);
+
+            res.status(503).json({
+                message: "Unable to analyse your complaint. Please try again."
+            });
+
+        }
+
+    }
+);
+
+
 // GET ALL COMPLAINTS BELONGING TO THE LOGGED-IN STUDENT
 
 app.get("/api/student/complaints", requireStudent, async (req, res) => {
@@ -878,7 +939,9 @@ app.get("/api/student/complaints", requireStudent, async (req, res) => {
 });
 
 
+// ====================================
 // SUBMIT A NEW COMPLAINT
+// ====================================
 
 app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
@@ -886,32 +949,46 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         const {
             subject,
-            department,
             category,
-            description
+            description,
+            reviewedMessage
         } = req.body || {};
-
-        const allowedDepartments = [
-            "Student Finance",
-            "IT Support",
-            "Registry",
-            "Examinations"
-        ];
 
         if (
             typeof subject !== "string" ||
-            typeof department !== "string" ||
             typeof description !== "string" ||
+            typeof reviewedMessage !== "string" ||
             !subject.trim() ||
-            !allowedDepartments.includes(department) ||
-            description.trim().length < 20
+            !reviewedMessage.trim() ||
+            description.trim().length < 20 ||
+            reviewedMessage.trim().length < 10
         ) {
 
             return res.status(400).json({
-                message: "Please provide a valid subject, department and description."
+                message: "Please provide a valid subject, description and reviewed message."
             });
 
         }
+
+        // The backend determines the department.
+        // Never trust a department supplied by the browser.
+
+        const analysis = await analyzeComplaint({
+            subject: subject.trim(),
+            description: description.trim()
+        });
+
+        if (analysis.needsHumanReview) {
+
+            return res.status(422).json({
+                message: "Your complaint needs additional review before it can be assigned. Please contact student support.",
+                needsHumanReview: true,
+                analysis
+            });
+
+        }
+
+        const department = analysis.department;
 
         let reference;
         let referenceExists = true;
@@ -946,10 +1023,16 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
             status: "progress",
 
             messages: [{
+
                 sender: "student",
+
                 name: req.session.user.name,
-                message: description.trim(),
+
+                // Save the message the student reviewed.
+                message: reviewedMessage.trim(),
+
                 createdAt: new Date()
+
             }]
 
         });
@@ -979,14 +1062,13 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         console.error("Submit complaint error:", error);
 
-        res.status(500).json({
-            message: "Unable to submit your complaint."
+        res.status(503).json({
+            message: "Unable to submit your complaint. Please try again."
         });
 
     }
 
 });
-
 
 // GET ONE COMPLAINT AND ITS CONVERSATION
 
@@ -1048,6 +1130,77 @@ app.get("/api/student/complaints/:id", requireStudent, async (req, res) => {
 
 });
 
+// ====================================
+// ANALYSE UNIVERSITY RESPONSE
+// ====================================
+
+app.get(
+    "/api/student/complaints/:id/response-analysis",
+    requireStudent,
+    async (req, res) => {
+
+        try {
+
+            const complaint = await Complaint.findOne({
+
+                reference: req.params.id,
+
+                student: req.session.user.id
+
+            }).lean();
+
+            if (!complaint) {
+
+                return res.status(404).json({
+                    message: "Complaint not found."
+                });
+
+            }
+
+            // Find the latest response from the department.
+
+            const universityResponses = complaint.messages.filter(
+                message => message.sender === "department"
+            );
+
+            if (universityResponses.length === 0) {
+
+                return res.status(404).json({
+                    message: "The department has not responded to this complaint yet."
+                });
+
+            }
+
+            const latestResponse =
+                universityResponses[universityResponses.length - 1];
+
+            const analysis = await analyzeUniversityResponse({
+
+                complaintSubject: complaint.subject,
+
+                originalComplaint: complaint.description,
+
+                universityResponse: latestResponse.message
+
+            });
+
+            res.json({
+                message: "University response analysed successfully.",
+                analysis
+            });
+
+        } catch (error) {
+
+            console.error("University response analysis error:", error);
+
+            res.status(503).json({
+                message: "Unable to analyse the university response. Please try again."
+            });
+
+        }
+
+    }
+);
 
 // ====================================
 // SEND A STUDENT MESSAGE
