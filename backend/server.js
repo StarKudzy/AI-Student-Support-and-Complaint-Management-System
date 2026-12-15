@@ -209,6 +209,89 @@ const studentSchema = new mongoose.Schema({
 const Student = mongoose.model("Student", studentSchema);
 
 // ====================================
+// COMPLAINT DATABASE MODEL
+// ====================================
+
+const complaintSchema = new mongoose.Schema({
+    reference: {
+        type: String,
+        unique: true,
+        required: true
+    },
+
+    student: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Student",
+        required: true,
+        index: true
+    },
+
+    studentId: {
+        type: String,
+        required: true
+    },
+
+    subject: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 120
+    },
+
+    department: {
+        type: String,
+        required: true
+    },
+
+    category: {
+        type: String,
+        default: "General Enquiry"
+    },
+
+    description: {
+        type: String,
+        required: true,
+        minlength: 20,
+        maxlength: 3000
+    },
+
+    status: {
+        type: String,
+        enum: ["submitted", "progress", "action", "resolved"],
+        default: "submitted"
+    },
+
+    messages: [{
+        sender: {
+            type: String,
+            enum: ["student", "department"],
+            required: true
+        },
+
+        name: {
+            type: String,
+            required: true
+        },
+
+        message: {
+            type: String,
+            required: true,
+            maxlength: 5000
+        },
+
+        createdAt: {
+            type: Date,
+            default: Date.now
+        }
+    }]
+
+}, {
+    timestamps: true
+});
+
+const Complaint = mongoose.model("Complaint", complaintSchema);
+
+// ====================================
 // AUTHENTICATION MIDDLEWARE
 // ====================================
 
@@ -650,6 +733,304 @@ app.get("/dashboard.html", requireStudent, (req, res) => {
     res.sendFile(
         path.join(FRONTEND_ROOT, "dashboard.html")
     );
+
+});
+
+// ====================================
+// STUDENT COMPLAINTS
+// ====================================
+
+// GET ALL COMPLAINTS BELONGING TO THE LOGGED-IN STUDENT
+
+app.get("/api/student/complaints", requireStudent, async (req, res) => {
+
+    try {
+
+        const studentComplaints = await Complaint.find({
+            student: req.session.user.id
+        }).sort({ createdAt: -1 }).lean();
+
+        res.json({
+            complaints: studentComplaints.map(complaint => ({
+                id: complaint.reference,
+                subject: complaint.subject,
+                department: complaint.department,
+                category: complaint.category,
+                description: complaint.description,
+                status: complaint.status,
+                date: complaint.createdAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }),
+                submittedAt: complaint.createdAt
+            }))
+        });
+
+    } catch (error) {
+
+        console.error("Get student complaints error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve your complaints."
+        });
+
+    }
+
+});
+
+
+// SUBMIT A NEW COMPLAINT
+
+app.post("/api/student/complaints", requireStudent, async (req, res) => {
+
+    try {
+
+        const {
+            subject,
+            department,
+            category,
+            description
+        } = req.body || {};
+
+        const allowedDepartments = [
+            "Student Finance",
+            "IT Support",
+            "Registry",
+            "Examinations"
+        ];
+
+        if (
+            typeof subject !== "string" ||
+            typeof department !== "string" ||
+            typeof description !== "string" ||
+            !subject.trim() ||
+            !allowedDepartments.includes(department) ||
+            description.trim().length < 20
+        ) {
+
+            return res.status(400).json({
+                message: "Please provide a valid subject, department and description."
+            });
+
+        }
+
+        let reference;
+        let referenceExists = true;
+
+        while (referenceExists) {
+
+            reference = "GIS-" +
+                Math.floor(100000 + Math.random() * 900000);
+
+            referenceExists = await Complaint.exists({ reference });
+
+        }
+
+        const complaint = await Complaint.create({
+
+            reference,
+
+            student: req.session.user.id,
+
+            studentId: req.session.user.studentId,
+
+            subject: subject.trim(),
+
+            department,
+
+            category: typeof category === "string" && category.trim()
+                ? category.trim()
+                : "General Enquiry",
+
+            description: description.trim(),
+
+            status: "progress",
+
+            messages: [{
+                sender: "student",
+                name: req.session.user.name,
+                message: description.trim(),
+                createdAt: new Date()
+            }]
+
+        });
+
+        res.status(201).json({
+
+            message: "Complaint submitted successfully.",
+
+            complaint: {
+                id: complaint.reference,
+                subject: complaint.subject,
+                department: complaint.department,
+                category: complaint.category,
+                description: complaint.description,
+                status: complaint.status,
+                date: complaint.createdAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }),
+                submittedAt: complaint.createdAt
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error("Submit complaint error:", error);
+
+        res.status(500).json({
+            message: "Unable to submit your complaint."
+        });
+
+    }
+
+});
+
+
+// GET ONE COMPLAINT AND ITS CONVERSATION
+
+app.get("/api/student/complaints/:id", requireStudent, async (req, res) => {
+
+    try {
+
+        const complaint = await Complaint.findOne({
+
+            reference: req.params.id,
+
+            student: req.session.user.id
+
+        }).lean();
+
+        if (!complaint) {
+
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+
+        }
+
+        res.json({
+
+            complaint: {
+                id: complaint.reference,
+                subject: complaint.subject,
+                department: complaint.department,
+                category: complaint.category,
+                description: complaint.description,
+                status: complaint.status,
+                date: complaint.createdAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }),
+                submittedAt: complaint.createdAt
+            },
+
+            messages: complaint.messages.map(message => ({
+                sender: message.sender,
+                name: message.name,
+                message: message.message,
+                time: message.createdAt.toLocaleString("en-GB")
+            }))
+
+        });
+
+    } catch (error) {
+
+        console.error("Get complaint details error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve complaint details."
+        });
+
+    }
+
+});
+
+
+// SEND A STUDENT MESSAGE
+
+app.post("/api/student/complaints/:id/messages", requireStudent, async (req, res) => {
+
+    try {
+
+        const { message } = req.body || {};
+
+        if (
+            typeof message !== "string" ||
+            !message.trim() ||
+            message.trim().length > 5000
+        ) {
+
+            return res.status(400).json({
+                message: "Please enter a valid message."
+            });
+
+        }
+
+        const complaint = await Complaint.findOne({
+
+            reference: req.params.id,
+
+            student: req.session.user.id
+
+        });
+
+        if (!complaint) {
+
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+
+        }
+
+        if (complaint.status === "resolved") {
+
+            return res.status(400).json({
+                message: "This complaint has been resolved."
+            });
+
+        }
+
+        complaint.messages.push({
+
+            sender: "student",
+
+            name: req.session.user.name,
+
+            message: message.trim(),
+
+            createdAt: new Date()
+
+        });
+
+        await complaint.save();
+
+        res.status(201).json({
+
+            message: "Message sent successfully.",
+
+            savedMessage: {
+                sender: "student",
+                name: req.session.user.name,
+                message: message.trim(),
+                time: new Date().toLocaleString("en-GB")
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error("Send student message error:", error);
+
+        res.status(500).json({
+            message: "Unable to send your message."
+        });
+
+    }
 
 });
 
