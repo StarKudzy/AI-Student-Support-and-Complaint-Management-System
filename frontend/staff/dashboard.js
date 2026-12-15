@@ -1,5 +1,7 @@
 "use strict";
 
+const staffSocket = io();
+
 // ====================================
 // DEMONSTRATION CONFIGURATION
 // ====================================
@@ -532,6 +534,26 @@ async function renderMessages(complaint) {
 
 }
 
+// ====================================
+// REAL-TIME CHAT
+// ====================================
+
+staffSocket.on("new-message", () => {
+    if (!currentId) return;
+
+    const complaint = allComplaints().find(
+        item => item.id === currentId
+    );
+
+    if (complaint) {
+        renderMessages(complaint);
+    }
+});
+
+staffSocket.on("chat-error", (data) => {
+    console.error("Chat error:", data.message);
+});
+
 
 // ====================================
 // OPEN COMPLAINT CONVERSATION
@@ -591,7 +613,8 @@ function openTicket(id) {
 
     $("reply-text").value = "";
 
-    renderMessages(complaint);
+   staffSocket.emit("join-complaint", complaint.id);
+   renderMessages(complaint);
 
 }
 
