@@ -18,10 +18,16 @@ const providers = {
 function shouldUseFallback(error) {
 
     if (
-        error.code === "AI_TIMEOUT" ||
-        error.code === "ECONNRESET" ||
-        error.code === "ECONNREFUSED" ||
-        error.code === "ENOTFOUND" ||
+        [
+            "AI_TIMEOUT",
+            "AI_MISSING_API_KEY",
+            "AI_EMPTY_RESPONSE",
+            "AI_INVALID_RESPONSE",
+            "ECONNRESET",
+            "ECONNREFUSED",
+            "ENOTFOUND"
+        ].includes(error.code) ||
+
         error.name === "TypeError"
     ) {
         return true;
@@ -144,5 +150,6 @@ async function generateAIResponse({
 
 
 module.exports = {
-    generateAIResponse
+    generateAIResponse,
+    shouldUseFallback
 };

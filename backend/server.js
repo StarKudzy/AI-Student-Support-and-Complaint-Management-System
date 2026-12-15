@@ -272,6 +272,22 @@ const complaintSchema = new mongoose.Schema({
         default: "General Enquiry"
     },
 
+    priority: {
+    type: String,
+    enum: ["Low", "Medium", "High", "Urgent"],
+    default: "Medium"
+},
+
+secondaryDepartments: {
+    type: [String],
+    default: []
+},
+
+aiAnalysis: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+},
+
     description: {
         type: String,
         required: true,
@@ -371,6 +387,20 @@ function requireStudent(req, res, next) {
     }
 
     next();
+}
+
+
+// ====================================
+// AI ANALYSIS SESSION HELPERS
+// ====================================
+
+function createComplaintFingerprint(subject, description) {
+    return crypto
+        .createHash("sha256")
+        .update(
+            `${subject.trim()}\n${description.trim()}`
+        )
+        .digest("hex");
 }
 
 
@@ -846,9 +876,9 @@ app.get("/dashboard.html", requireStudent, (req, res) => {
 
 });
 
-// ====================================
-// STUDENT COMPLAINTS
-// ====================================
+
+
+
 
 
 // ====================================
@@ -868,23 +898,60 @@ app.post(
                 typeof subject !== "string" ||
                 typeof description !== "string" ||
                 !subject.trim() ||
-                description.trim().length < 20
+                subject.trim().length > 120 ||
+                description.trim().length < 20 ||
+                description.trim().length > 3000
             ) {
                 return res.status(400).json({
-                    message: "Please provide a subject and a description of at least 20 characters."
+                    message: "Please provide a valid subject and description."
                 });
             }
 
+            const cleanSubject = subject.trim();
+            const cleanDescription = description.trim();
+
             const analysis = await analyzeComplaint({
-                subject: subject.trim(),
-                description: description.trim()
+                subject: cleanSubject,
+                description: cleanDescription
             });
 
-            res.json({
-                message: "Complaint analysis completed.",
-                analysis
-            });
+            const fingerprint = createComplaintFingerprint(
+                cleanSubject,
+                cleanDescription
+            );
 
+            // Keep a small number of recent analyses per session.
+            const previousAnalyses =
+                req.session.complaintAnalyses || {};
+
+            const entries = Object.entries(previousAnalyses)
+                .filter(([, item]) =>
+                    Date.now() - item.createdAt < 30 * 60 * 1000
+                )
+                .slice(-4);
+
+            req.session.complaintAnalyses = Object.fromEntries(entries);
+
+            req.session.complaintAnalyses[fingerprint] = {
+                analysis,
+                createdAt: Date.now()
+            };
+
+           req.session.save((err) => {
+    if (err) {
+        console.error("Failed to save complaint analysis session:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not save complaint analysis. Please try again."
+        });
+    }
+
+    return res.json({
+        success: true,
+        analysis
+    });
+});
         } catch (error) {
 
             console.error("Complaint AI analysis error:", error);
@@ -897,7 +964,6 @@ app.post(
 
     }
 );
-
 
 // GET ALL COMPLAINTS BELONGING TO THE LOGGED-IN STUDENT
 
@@ -939,8 +1005,10 @@ app.get("/api/student/complaints", requireStudent, async (req, res) => {
 });
 
 
+
+
 // ====================================
-// SUBMIT A NEW COMPLAINT
+// SUBMIT A NEW AI-ANALYSED COMPLAINT
 // ====================================
 
 app.post("/api/student/complaints", requireStudent, async (req, res) => {
@@ -949,7 +1017,6 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         const {
             subject,
-            category,
             description,
             reviewedMessage
         } = req.body || {};
@@ -959,9 +1026,11 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
             typeof description !== "string" ||
             typeof reviewedMessage !== "string" ||
             !subject.trim() ||
-            !reviewedMessage.trim() ||
+            subject.trim().length > 120 ||
             description.trim().length < 20 ||
-            reviewedMessage.trim().length < 10
+            description.trim().length > 3000 ||
+            reviewedMessage.trim().length < 10 ||
+            reviewedMessage.trim().length > 5000
         ) {
 
             return res.status(400).json({
@@ -970,25 +1039,59 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         }
 
-        // The backend determines the department.
-        // Never trust a department supplied by the browser.
+        const cleanSubject = subject.trim();
+        const cleanDescription = description.trim();
 
-        const analysis = await analyzeComplaint({
-            subject: subject.trim(),
-            description: description.trim()
-        });
+        // Retrieve the analysis previously generated for this exact complaint.
+        const fingerprint = createComplaintFingerprint(
+            cleanSubject,
+            cleanDescription
+        );
 
-        if (analysis.needsHumanReview) {
+        const storedAnalysis =
+            req.session.complaintAnalyses?.[fingerprint];
+
+        if (
+            !storedAnalysis ||
+            Date.now() - storedAnalysis.createdAt > 30 * 60 * 1000
+        ) {
+
+            return res.status(409).json({
+                message: "Your complaint analysis has expired. Please analyse your complaint again."
+            });
+
+        }
+
+        const analysis = storedAnalysis.analysis;
+
+        // Never submit an ambiguous complaint into a department queue.
+        if (
+            analysis.needsHumanReview ||
+            !analysis.department
+        ) {
 
             return res.status(422).json({
-                message: "Your complaint needs additional review before it can be assigned. Please contact student support.",
+                message: "Your complaint requires human review before it can be assigned.",
                 needsHumanReview: true,
                 analysis
             });
 
         }
 
-        const department = analysis.department;
+        const allowedDepartments = [
+            "Student Finance",
+            "IT Support",
+            "Registry",
+            "Examinations"
+        ];
+
+        if (!allowedDepartments.includes(analysis.department)) {
+
+            return res.status(422).json({
+                message: "The AI returned an invalid department. Human review is required."
+            });
+
+        }
 
         let reference;
         let referenceExists = true;
@@ -1010,15 +1113,19 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
             studentId: req.session.user.studentId,
 
-            subject: subject.trim(),
+            subject: cleanSubject,
 
-            department,
+            description: cleanDescription,
 
-            category: typeof category === "string" && category.trim()
-                ? category.trim()
-                : "General Enquiry",
+            department: analysis.department,
 
-            description: description.trim(),
+            category: analysis.category,
+
+            priority: analysis.priority,
+
+            secondaryDepartments: analysis.secondaryDepartments,
+
+            aiAnalysis: analysis,
 
             status: "progress",
 
@@ -1028,7 +1135,7 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
                 name: req.session.user.name,
 
-                // Save the message the student reviewed.
+                // Save the message the student reviewed and approved.
                 message: reviewedMessage.trim(),
 
                 createdAt: new Date()
@@ -1036,6 +1143,9 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
             }]
 
         });
+
+        // Remove the used analysis from the session.
+        delete req.session.complaintAnalyses[fingerprint];
 
         res.status(201).json({
 
@@ -1046,8 +1156,11 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
                 subject: complaint.subject,
                 department: complaint.department,
                 category: complaint.category,
+                priority: complaint.priority,
+                secondaryDepartments: complaint.secondaryDepartments,
                 description: complaint.description,
                 status: complaint.status,
+                aiAnalysis: complaint.aiAnalysis,
                 date: complaint.createdAt.toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
@@ -1062,68 +1175,8 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         console.error("Submit complaint error:", error);
 
-        res.status(503).json({
-            message: "Unable to submit your complaint. Please try again."
-        });
-
-    }
-
-});
-
-// GET ONE COMPLAINT AND ITS CONVERSATION
-
-app.get("/api/student/complaints/:id", requireStudent, async (req, res) => {
-
-    try {
-
-        const complaint = await Complaint.findOne({
-
-            reference: req.params.id,
-
-            student: req.session.user.id
-
-        }).lean();
-
-        if (!complaint) {
-
-            return res.status(404).json({
-                message: "Complaint not found."
-            });
-
-        }
-
-        res.json({
-
-            complaint: {
-                id: complaint.reference,
-                subject: complaint.subject,
-                department: complaint.department,
-                category: complaint.category,
-                description: complaint.description,
-                status: complaint.status,
-                date: complaint.createdAt.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric"
-                }),
-                submittedAt: complaint.createdAt
-            },
-
-            messages: complaint.messages.map(message => ({
-                sender: message.sender,
-                name: message.name,
-                message: message.message,
-                time: message.createdAt.toLocaleString("en-GB")
-            }))
-
-        });
-
-    } catch (error) {
-
-        console.error("Get complaint details error:", error);
-
         res.status(500).json({
-            message: "Unable to retrieve complaint details."
+            message: "Unable to submit your complaint. Please try again."
         });
 
     }
