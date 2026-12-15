@@ -17,7 +17,6 @@ const providers = {
 
 function shouldUseFallback(error) {
 
-    // Network errors
     if (
         error.code === "AI_TIMEOUT" ||
         error.code === "ECONNRESET" ||
@@ -28,7 +27,6 @@ function shouldUseFallback(error) {
         return true;
     }
 
-    // Rate limits and temporary server failures
     if (
         [408, 429, 500, 502, 503, 504].includes(error.status)
     ) {
@@ -41,20 +39,30 @@ function shouldUseFallback(error) {
 
 async function generateAIResponse({
     systemPrompt,
-    userPrompt
+    userPrompt,
+    mockData
 }) {
 
     if (!systemPrompt || !userPrompt) {
         throw new Error("AI prompts are required.");
     }
 
-    // Development mock mode
+    // ====================================
+    // DEVELOPMENT MOCK MODE
+    // ====================================
+
     if (process.env.AI_MOCK_MODE === "true") {
+
+        if (mockData === undefined) {
+            throw new Error(
+                "Mock mode is enabled, but no mock response was provided."
+            );
+        }
 
         return {
             success: true,
             provider: "mock",
-            data: null
+            data: mockData
         };
     }
 

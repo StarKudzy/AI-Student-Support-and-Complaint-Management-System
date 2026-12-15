@@ -7,25 +7,55 @@ const ALLOWED_DEPARTMENTS = [
     "Examinations"
 ];
 
-function validateComplaintAnalysis(result) {
+const ALLOWED_PRIORITIES = [
+    "Low",
+    "Medium",
+    "High",
+    "Urgent"
+];
 
-    if (!result || typeof result !== "object") {
-        throw new Error("Invalid AI response.");
+function validateString(value, field, minimumLength = 1) {
+    if (
+        typeof value !== "string" ||
+        value.trim().length < minimumLength
+    ) {
+        throw new Error(`AI returned an invalid ${field}.`);
+    }
+
+    return value.trim();
+}
+
+function validateStringArray(value, field) {
+    if (!Array.isArray(value)) {
+        throw new Error(`AI returned an invalid ${field}.`);
+    }
+
+    return value.map((item, index) =>
+        validateString(item, `${field}[${index}]`)
+    );
+}
+
+function validateComplaintAnalysis(result) {
+    if (!result || typeof result !== "object" || Array.isArray(result)) {
+        throw new Error("Invalid AI complaint analysis.");
     }
 
     const {
         department,
-        recommendedMessage,
+        secondaryDepartments,
+        category,
+        priority,
         confidence,
         needsHumanReview,
-        reason
+        reason,
+        complaintSummary,
+        keyFacts,
+        studentConcern,
+        missingInformation,
+        recommendedActions,
+        recommendedMessage
     } = result;
 
-    if (typeof needsHumanReview !== "boolean") {
-        throw new Error("Invalid human review indicator.");
-    }
-
-    // An ambiguous complaint may have no assigned department.
     if (
         department !== null &&
         !ALLOWED_DEPARTMENTS.includes(department)
@@ -33,16 +63,30 @@ function validateComplaintAnalysis(result) {
         throw new Error("AI returned an unsupported department.");
     }
 
-    // A department is mandatory unless human review is required.
-    if (!department && !needsHumanReview) {
-        throw new Error("AI did not identify a valid department.");
+    if (
+        !Array.isArray(secondaryDepartments) ||
+        secondaryDepartments.some(
+            item => !ALLOWED_DEPARTMENTS.includes(item)
+        )
+    ) {
+        throw new Error("AI returned invalid secondary departments.");
+    }
+
+    if (department && secondaryDepartments.includes(department)) {
+        throw new Error("Primary department cannot also be secondary.");
     }
 
     if (
-        typeof recommendedMessage !== "string" ||
-        recommendedMessage.trim().length < 10
+        department === null &&
+        needsHumanReview !== true
     ) {
-        throw new Error("AI returned an invalid recommended message.");
+        throw new Error(
+            "An unassigned complaint must require human review."
+        );
+    }
+
+    if (!ALLOWED_PRIORITIES.includes(priority)) {
+        throw new Error("AI returned an invalid priority.");
     }
 
     if (
@@ -53,20 +97,45 @@ function validateComplaintAnalysis(result) {
         throw new Error("AI returned an invalid confidence score.");
     }
 
-    if (typeof reason !== "string" || !reason.trim()) {
-        throw new Error("AI did not provide a classification reason.");
+    if (typeof needsHumanReview !== "boolean") {
+        throw new Error("Invalid human review indicator.");
     }
 
     return {
         department,
-        recommendedMessage: recommendedMessage.trim(),
+        secondaryDepartments,
+        category: validateString(category, "category"),
+        priority,
         confidence,
         needsHumanReview,
-        reason: reason.trim()
+        reason: validateString(reason, "reason"),
+        complaintSummary: validateString(
+            complaintSummary,
+            "complaint summary"
+        ),
+        keyFacts: validateStringArray(keyFacts, "key facts"),
+        studentConcern: validateString(
+            studentConcern,
+            "student concern"
+        ),
+        missingInformation: validateStringArray(
+            missingInformation,
+            "missing information"
+        ),
+        recommendedActions: validateStringArray(
+            recommendedActions,
+            "recommended actions"
+        ),
+        recommendedMessage: validateString(
+            recommendedMessage,
+            "recommended message",
+            10
+        )
     };
 }
 
 module.exports = {
     ALLOWED_DEPARTMENTS,
+    ALLOWED_PRIORITIES,
     validateComplaintAnalysis
 };
