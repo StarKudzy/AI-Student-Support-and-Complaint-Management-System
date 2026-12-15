@@ -8,6 +8,8 @@ const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
 const mongoose = require("mongoose");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 
 const app = express();
 
@@ -28,7 +30,11 @@ const requiredVariables = [
     "DEMO_ADMIN_ID",
     "DEMO_ADMIN_PASSWORD",
     "DEMO_ADMIN_NAME",
-    "MONGODB_URI"
+    "MONGODB_URI", 
+    "SMTP_USER",
+    "SMTP_PASS",
+    "EMAIL_FROM",
+    "APP_BASE_URL"
 ];
 
 for (const name of requiredVariables) {
@@ -39,6 +45,29 @@ for (const name of requiredVariables) {
     }
 }
 
+// ====================================
+// EMAIL CONFIGURATION
+// ====================================
+
+const emailTransporter = nodemailer.createTransport({
+    service: "gmail",
+
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+    }
+});
+
+
+emailTransporter.verify((error, success) => {
+
+    if (error) {
+        console.error("GMAIL CONNECTION FAILED:", error.message);
+    } else {
+        console.log("GMAIL SMTP CONNECTION SUCCESSFUL");
+    }
+
+});
 // ====================================
 // MIDDLEWARE
 // ====================================
@@ -152,6 +181,23 @@ const studentSchema = new mongoose.Schema({
         required: true
     },
 
+    isVerified: {
+       type: Boolean,
+       default: false
+},
+
+    emailVerificationTokenHash: {
+        type: String,
+        default: null
+},
+
+    emailVerificationExpires: {
+        type: Date,
+        default: null
+},
+
+
+
     role: {
         type: String,
         default: "student"
@@ -235,13 +281,14 @@ const loginLimiter = rateLimit({
     }
 });
 
-// ====================================
+/// ====================================
 // STUDENT REGISTRATION
 // ====================================
 
 app.post("/api/student/register", loginLimiter, async (req, res) => {
 
     try {
+
         const {
             fullName,
             studentId,
@@ -267,6 +314,15 @@ app.post("/api/student/register", loginLimiter, async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
         const normalizedStudentId = studentId.trim().toUpperCase();
 
+        // GISMA email restriction
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@gisma-student\.com$/i;
+
+        if (!emailPattern.test(normalizedEmail)) {
+            return res.status(400).json({
+                message: "Please use your official GISMA student email address."
+            });
+        }
+
         const existingStudent = await Student.findOne({
             $or: [
                 { email: normalizedEmail },
@@ -282,23 +338,172 @@ app.post("/api/student/register", loginLimiter, async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        await Student.create({
+        // Generate secure verification token
+        const verificationToken = crypto.randomBytes(32).toString("hex");
+
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(verificationToken)
+            .digest("hex");
+
+        const verificationExpires = new Date(
+            Date.now() + 60 * 60 * 1000
+        );
+
+        const student = await Student.create({
+
             fullName: fullName.trim(),
             studentId: normalizedStudentId,
             email: normalizedEmail,
-            passwordHash
+            passwordHash,
+
+            isVerified: false,
+            emailVerificationTokenHash: tokenHash,
+            emailVerificationExpires: verificationExpires
+
         });
 
+        const verificationLink =
+            `${process.env.APP_BASE_URL}/api/student/verify-email?token=${verificationToken}`;
+
+        try {
+
+            await emailTransporter.sendMail({
+
+                from: process.env.EMAIL_FROM,
+
+                to: student.email,
+
+                subject: "Verify Your GISMA Student Support Account",
+
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 25px;">
+
+                        <h2 style="color: #176b45;">
+                            Welcome to GISMA Student Support
+                        </h2>
+
+                        <p>Hello ${student.fullName},</p>
+
+                        <p>
+                            Thank you for registering with the GISMA Student Support Portal.
+                        </p>
+
+                        <p>
+                            Please verify your university email address by clicking the button below.
+                        </p>
+
+                        <a href="${verificationLink}"
+                           style="display: inline-block; padding: 14px 24px; background: #176b45; color: white; text-decoration: none; border-radius: 6px;">
+                            Verify Email Address
+                        </a>
+
+                        <p>
+                            This verification link expires in one hour.
+                        </p>
+
+                        <p>
+                            If you did not create this account, you can ignore this email.
+                        </p>
+
+                        <p>
+                            GISMA Student Support Team
+                        </p>
+
+                    </div>
+                `
+
+            });
+
+            console.log("VERIFICATION EMAIL SENT SUCCESSFULLY");
+
+
+        } catch (emailError) {
+
+            console.error("Verification email error:", emailError);
+
+            return res.status(503).json({
+                message: "Your account was created, but the verification email could not be sent. Please request another verification email."
+            });
+
+        }
+
         res.status(201).json({
-            message: "Registration successful! You can now log in."
+
+            message: "Registration successful! Please check your GISMA email to verify your account."
+
         });
 
     } catch (error) {
+
         console.error("Student registration error:", error);
 
         res.status(500).json({
             message: "Unable to complete registration."
         });
+
+    }
+
+});
+
+// ====================================
+// VERIFY STUDENT EMAIL
+// ====================================
+
+app.get("/api/student/verify-email", async (req, res) => {
+
+    try {
+
+        const { token } = req.query;
+
+        if (typeof token !== "string" || !token) {
+            return res.status(400).send("Invalid verification link.");
+        }
+
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const student = await Student.findOne({
+
+            emailVerificationTokenHash: tokenHash,
+
+            emailVerificationExpires: {
+                $gt: new Date()
+            }
+
+        });
+
+        if (!student) {
+            return res.status(400).send(
+                "This verification link is invalid or has expired."
+            );
+        }
+
+        student.isVerified = true;
+        student.emailVerificationTokenHash = null;
+        student.emailVerificationExpires = null;
+
+        await student.save();
+
+        res.send(`
+            <div style="font-family: Arial; text-align: center; padding: 60px 20px;">
+                <h1>Email Verified Successfully!</h1>
+                <p>Your GISMA Student Support account is now verified.</p>
+                <p>You can return to the portal and log in using your Student ID and password.</p>
+                <a href="/">Return to GISMA Student Support</a>
+            </div>
+        `);
+
+    } catch (error) {
+
+        console.error("Email verification error:", error);
+
+        res.status(500).send(
+            "Unable to verify your email. Please try again."
+        );
+
     }
 
 });
@@ -310,24 +515,27 @@ app.post("/api/student/register", loginLimiter, async (req, res) => {
 app.post("/api/student/login", loginLimiter, async (req, res) => {
 
     try {
-        const { email, password } = req.body || {};
+
+        const { studentId, password } = req.body || {};
 
         if (
-            typeof email !== "string" ||
+            typeof studentId !== "string" ||
             typeof password !== "string"
         ) {
             return res.status(400).json({
-                message: "Please provide your email and password."
+                message: "Please provide your Student ID and password."
             });
         }
 
         const student = await Student.findOne({
-            email: email.trim().toLowerCase()
+
+            studentId: studentId.trim().toUpperCase()
+
         });
 
         if (!student) {
             return res.status(401).json({
-                message: "Invalid email or password."
+                message: "Invalid Student ID or password."
             });
         }
 
@@ -338,7 +546,13 @@ app.post("/api/student/login", loginLimiter, async (req, res) => {
 
         if (!validPassword) {
             return res.status(401).json({
-                message: "Invalid email or password."
+                message: "Invalid Student ID or password."
+            });
+        }
+
+        if (!student.isVerified) {
+            return res.status(403).json({
+                message: "Please verify your GISMA email address before logging in."
             });
         }
 
@@ -351,11 +565,13 @@ app.post("/api/student/login", loginLimiter, async (req, res) => {
             }
 
             req.session.user = {
+
                 id: student._id.toString(),
                 studentId: student.studentId,
                 name: student.fullName,
                 email: student.email,
                 role: "student"
+
             };
 
             req.session.save(saveError => {
@@ -376,14 +592,18 @@ app.post("/api/student/login", loginLimiter, async (req, res) => {
         });
 
     } catch (error) {
+
         console.error("Student login error:", error);
 
         res.status(500).json({
             message: "Unable to log in."
         });
+
     }
 
 });
+
+
 
 // ====================================
 // CURRENT STUDENT
