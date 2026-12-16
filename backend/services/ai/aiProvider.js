@@ -1,17 +1,12 @@
 "use strict";
 
 const {
-    generateWithOpenAI
-} = require("./openAIProvider");
-
-const {
-    generateWithGemini
-} = require("./geminiProvider");
+    generateWithOllama
+} = require("./ollamaProvider");
 
 
 const providers = {
-    openai: generateWithOpenAI,
-    gemini: generateWithGemini
+    ollama: generateWithOllama
 };
 
 
@@ -20,7 +15,6 @@ function shouldUseFallback(error) {
     if (
         [
             "AI_TIMEOUT",
-            "AI_MISSING_API_KEY",
             "AI_EMPTY_RESPONSE",
             "AI_INVALID_RESPONSE",
             "ECONNRESET",
@@ -53,9 +47,7 @@ async function generateAIResponse({
         throw new Error("AI prompts are required.");
     }
 
-    // ====================================
     // DEVELOPMENT MOCK MODE
-    // ====================================
 
     if (process.env.AI_MOCK_MODE === "true") {
 
@@ -72,11 +64,12 @@ async function generateAIResponse({
         };
     }
 
+
     const primaryProvider =
-        (process.env.AI_PROVIDER || "openai").toLowerCase();
+        (process.env.AI_PROVIDER || "ollama").toLowerCase();
 
     const fallbackProvider =
-        (process.env.AI_FALLBACK_PROVIDER || "gemini").toLowerCase();
+        (process.env.AI_FALLBACK_PROVIDER || "").toLowerCase();
 
     const primary = providers[primaryProvider];
 
@@ -85,6 +78,7 @@ async function generateAIResponse({
             `Unsupported primary AI provider: ${primaryProvider}`
         );
     }
+
 
     try {
 
@@ -116,11 +110,11 @@ async function generateAIResponse({
             throw primaryError;
         }
 
-        console.warn(
-            `Switching AI provider to ${fallbackProvider}.`
-        );
-
         try {
+
+            console.warn(
+                `Switching AI provider to ${fallbackProvider}.`
+            );
 
             const result = await fallback({
                 systemPrompt,
@@ -142,7 +136,7 @@ async function generateAIResponse({
             );
 
             throw new Error(
-                "Both AI providers failed. Please try again later."
+                "AI provider failed. Please try again later."
             );
         }
     }

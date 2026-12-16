@@ -263,9 +263,30 @@ const complaintSchema = new mongoose.Schema({
     },
 
     department: {
-        type: String,
-        required: true
-    },
+    type: String,
+    default: null
+},
+
+needsHumanReview: {
+    type: Boolean,
+    default: false
+},
+
+reviewStatus: {
+    type: String,
+    enum: ["not_required", "pending", "assigned"],
+    default: "not_required"
+},
+
+assignedAt: {
+    type: Date,
+    default: null
+},
+
+assignedBy: {
+    type: String,
+    default: null
+},
 
     category: {
         type: String,
@@ -1062,39 +1083,29 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
         }
 
-        const analysis = storedAnalysis.analysis;
+       const analysis = storedAnalysis.analysis;
 
-        // Never submit an ambiguous complaint into a department queue.
-        if (
-            analysis.needsHumanReview ||
-            !analysis.department
-        ) {
+const allowedDepartments = [
+    "Student Finance",
+    "IT Support",
+    "Registry",
+    "Examinations"
+];
 
-            return res.status(422).json({
-                message: "Your complaint requires human review before it can be assigned.",
-                needsHumanReview: true,
-                analysis
-            });
+if (
+    analysis.department !== null &&
+    !allowedDepartments.includes(analysis.department)
+) {
+    return res.status(422).json({
+        message: "The AI returned an invalid department."
+    });
+}
 
-        }
+const needsHumanReview =
+    analysis.needsHumanReview || !analysis.department;
 
-        const allowedDepartments = [
-            "Student Finance",
-            "IT Support",
-            "Registry",
-            "Examinations"
-        ];
-
-        if (!allowedDepartments.includes(analysis.department)) {
-
-            return res.status(422).json({
-                message: "The AI returned an invalid department. Human review is required."
-            });
-
-        }
-
-        let reference;
-        let referenceExists = true;
+let reference;
+let referenceExists = true;
 
         while (referenceExists) {
 
@@ -1118,6 +1129,15 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
             description: cleanDescription,
 
             department: analysis.department,
+            needsHumanReview,
+
+reviewStatus: needsHumanReview
+    ? "pending"
+    : "not_required",
+
+assignedAt: needsHumanReview
+    ? null
+    : new Date(),
 
             category: analysis.category,
 
@@ -1127,7 +1147,7 @@ app.post("/api/student/complaints", requireStudent, async (req, res) => {
 
             aiAnalysis: analysis,
 
-            status: "progress",
+            status: "submitted",
 
             messages: [{
 
@@ -1862,17 +1882,140 @@ app.post("/api/admin/staff", requireAdmin, async (req, res) => {
 });
 
 // ====================================
-// GET ALL COMPLAINTS (ADMIN)
+// GET ALL REAL COMPLAINTS (ADMIN)
 // ====================================
 
-app.get("/api/admin/complaints", requireAdmin, (req, res) => {
+app.get("/api/admin/complaints", requireAdmin, async (req, res) => {
 
-    res.json({
-        complaints
-    });
+    try {
+
+        const adminComplaints = await Complaint.find()
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.json({
+            complaints: adminComplaints
+        });
+
+    } catch (error) {
+
+        console.error("Admin complaints error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve complaints."
+        });
+
+    }
 
 });
 
+
+// ====================================
+// GET COMPLAINTS AWAITING HUMAN REVIEW
+// ====================================
+
+app.get(
+    "/api/admin/complaints/review",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const complaintsForReview = await Complaint.find({
+                needsHumanReview: true,
+                reviewStatus: "pending"
+            })
+                .sort({ createdAt: -1 })
+                .lean();
+
+            res.json({
+                complaints: complaintsForReview
+            });
+
+        } catch (error) {
+
+            console.error("Human review queue error:", error);
+
+            res.status(500).json({
+                message: "Unable to retrieve complaints awaiting review."
+            });
+
+        }
+
+    }
+);
+
+
+// ====================================
+// ADMIN ASSIGNS A COMPLAINT
+// ====================================
+
+app.patch(
+    "/api/admin/complaints/:id/assign",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const { department } = req.body || {};
+
+            const allowedDepartments = [
+                "Student Finance",
+                "IT Support",
+                "Registry",
+                "Examinations",
+                "Student Services",
+                "General Support"
+            ];
+
+            if (!allowedDepartments.includes(department)) {
+
+                return res.status(400).json({
+                    message: "Please select a valid department."
+                });
+
+            }
+
+            const complaint = await Complaint.findOne({
+                reference: req.params.id,
+                needsHumanReview: true,
+                reviewStatus: "pending"
+            });
+
+            if (!complaint) {
+
+                return res.status(404).json({
+                    message: "Complaint not found or already assigned."
+                });
+
+            }
+
+            complaint.department = department;
+            complaint.reviewStatus = "assigned";
+            complaint.assignedAt = new Date();
+            complaint.assignedBy = req.session.user.name;
+            complaint.needsHumanReview = false;
+            complaint.status = "submitted";
+
+            await complaint.save();
+
+            res.json({
+                message: "Complaint assigned successfully.",
+                complaint
+            });
+
+        } catch (error) {
+
+            console.error("Complaint assignment error:", error);
+
+            res.status(500).json({
+                message: "Unable to assign complaint."
+            });
+
+        }
+
+    }
+);
 // ====================================
 // ADMINISTRATOR LOGOUT
 // ====================================

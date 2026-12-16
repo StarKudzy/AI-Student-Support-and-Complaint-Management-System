@@ -23,15 +23,7 @@ test("Allows fallback on AI timeout", () => {
 });
 
 
-test("Allows fallback when API key is missing", () => {
 
-    const error = {
-        code: "AI_MISSING_API_KEY"
-    };
-
-    assert.equal(shouldUseFallback(error), true);
-
-});
 
 
 test("Allows fallback on connection reset", () => {

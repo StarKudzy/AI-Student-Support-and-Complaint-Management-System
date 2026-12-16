@@ -15,6 +15,36 @@ const integrationEnabled =
 
 
 const complaints = [
+    {
+    name: "Lecturer misconduct",
+    subject: "Unprofessional lecturer behaviour",
+    description: "My lecturer repeatedly humiliates students during lectures and makes inappropriate comments. I would like the university to investigate this behaviour.",
+    expectedDepartment: null
+},
+{
+    name: "Student accommodation problem",
+    subject: "Unsatisfactory student accommodation",
+    description: "The accommodation provided to students has serious maintenance problems. The heating does not work, and several facilities are damaged. I have reported this before but nothing has been done.",
+    expectedDepartment: null
+},
+{
+    name: "Timetable conflict",
+    subject: "Conflicting lecture schedules",
+    description: "Two of my compulsory lectures have been scheduled at the same time. I cannot attend both classes and this is affecting my studies.",
+    expectedDepartment: null
+},
+{
+    name: "Library services complaint",
+    subject: "Unable to access library resources",
+    description: "I cannot access the university's online library resources even though I am an enrolled student. The problem has continued for several days.",
+    expectedDepartment: null
+},
+{
+    name: "Discrimination complaint",
+    subject: "Discrimination at university",
+    description: "I believe I have been treated unfairly by a university staff member because of my background. I would like to report this incident and request an investigation.",
+    expectedDepartment: null
+},
 
     {
         name: "Tuition payment not reflected",
@@ -96,10 +126,33 @@ test(
                 description: complaint.description
             });
 
-            assert.ok(
-                result.department,
-                "AI must assign a department."
-            );
+            console.log(
+    "FULL AI ANALYSIS:",
+    JSON.stringify(result, null, 2)
+);
+if (complaint.expectedDepartment) {
+
+    assert.equal(
+        result.department,
+        complaint.expectedDepartment,
+        "AI assigned the wrong department."
+    );
+
+} else {
+
+    assert.equal(
+        result.department,
+        null,
+        "AI should not force an unsupported department."
+    );
+
+    assert.equal(
+        result.needsHumanReview,
+        true,
+        "Unsupported complaints must require human review."
+    );
+
+}
 
             assert.equal(
                 result.department,
