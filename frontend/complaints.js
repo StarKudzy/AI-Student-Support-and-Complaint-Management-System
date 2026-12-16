@@ -9,6 +9,10 @@ const API_BASE = "/api/student/complaints";
 let complaints = [];
 let activeComplaintId = null;
 
+let currentAIAnalysis = null;
+let originalComplaintDescription = "";
+let recommendedComplaintMessage = "";
+
 // ====================================
 // SOCKET.IO CONNECTION
 // ====================================
@@ -678,7 +682,7 @@ function showSubmitComplaint() {
 
 
 // ====================================
-// SUBMIT COMPLAINT
+// AI COMPLAINT ANALYSIS
 // ====================================
 
 submitForm.addEventListener("submit", async event => {
@@ -695,95 +699,237 @@ submitForm.addEventListener("submit", async event => {
     const description =
         document.getElementById("complaint-description").value.trim();
 
-    /*
-       Department must be supplied by the AI review workflow.
-       The current HTML does not yet contain a working department
-       selection or recommendation implementation.
-    */
-
-    const departmentElement =
-        document.getElementById("ai-recommended-department");
-
-    const department = departmentElement
-        ? departmentElement.textContent.trim()
-        : "";
-
-    const allowedDepartments = [
-        "Student Finance",
-        "IT Support",
-        "Registry",
-        "Examinations"
-    ];
-
-    if (
-        !subject ||
-        description.length < 20 ||
-        !allowedDepartments.includes(department)
-    ) {
-
-        alert(
-            "The recommended department is not available yet. " +
-            "Please complete the department recommendation step first."
-        );
-
-        return;
-
-    }
-
     const submitButton =
         submitForm.querySelector('button[type="submit"]');
 
-    submitButton.disabled = true;
+    const reviewPanel =
+        document.getElementById("ai-complaint-review");
 
-    submitButton.textContent = "Submitting...";
+    submitButton.disabled = true;
+    submitButton.textContent = "✨ Analysing complaint...";
 
     try {
 
-        const data = await apiRequest(API_BASE, {
+        const data = await apiRequest(
+            `${API_BASE}/analyze`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    subject,
+                    description
+                })
+            }
+        );
 
-            method: "POST",
+        currentAIAnalysis = data.analysis;
 
-            body: JSON.stringify({
+        originalComplaintDescription = description;
 
-                subject,
+        recommendedComplaintMessage =
+            data.analysis.recommendedMessage || "";
 
-                department,
+        // Display AI recommendation
+        document.getElementById(
+            "ai-recommended-department"
+        ).textContent =
+            data.analysis.department || "Human review required";
 
-                description,
+        document.getElementById(
+            "ai-department-reason"
+        ).textContent =
+            data.analysis.reason || "";
 
-                category: "General Enquiry"
+        // Set the initial message
+        document.getElementById(
+            "ai-review-message"
+        ).value = recommendedComplaintMessage;
 
-            })
+        // Reset message selection
+        document.querySelector(
+            'input[name="message-choice"][value="improved"]'
+        ).checked = true;
 
-        });
-
-        document.getElementById("new-complaint-reference").textContent =
-            data.complaint.id;
-
+        // Display review panel
         submitForm.hidden = true;
+        reviewPanel.hidden = false;
 
-        successPanel.hidden = false;
+        // Prevent submission if AI requires human review
+        const confirmButton =
+            document.getElementById("confirm-ai-complaint");
 
-        await loadComplaints();
+        if (
+            data.analysis.needsHumanReview ||
+            !data.analysis.department
+        ) {
 
-        window.scrollTo(0, 0);
+            confirmButton.disabled = true;
+
+            document.getElementById(
+                "ai-department-reason"
+            ).textContent =
+                data.analysis.reason ||
+                "Your complaint needs additional review before it can be submitted.";
+
+        } else {
+
+            confirmButton.disabled = false;
+
+        }
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
 
     } catch (error) {
 
-        console.error("Complaint submission failed:", error);
+        console.error("AI complaint analysis failed:", error);
 
         alert(error.message);
 
     } finally {
 
         submitButton.disabled = false;
-
         submitButton.textContent = "✨ Continue with AI →";
 
     }
 
 });
 
+
+// ====================================
+// SELECT ORIGINAL OR AI MESSAGE
+// ====================================
+
+document.querySelectorAll(
+    'input[name="message-choice"]'
+).forEach(option => {
+
+    option.addEventListener("change", () => {
+
+        const messageField =
+            document.getElementById("ai-review-message");
+
+        if (option.value === "original" && option.checked) {
+
+            messageField.value = originalComplaintDescription;
+
+        }
+
+        if (option.value === "improved" && option.checked) {
+
+            messageField.value = recommendedComplaintMessage;
+
+        }
+
+    });
+
+});
+
+
+// ====================================
+// EDIT ORIGINAL COMPLAINT
+// ====================================
+
+document.getElementById("edit-original-complaint")
+    .addEventListener("click", () => {
+
+        document.getElementById(
+            "ai-complaint-review"
+        ).hidden = true;
+
+        submitForm.hidden = false;
+
+    });
+
+
+// ====================================
+// CONFIRM AND SUBMIT AI-REVIEWED COMPLAINT
+// ====================================
+
+document.getElementById("confirm-ai-complaint")
+    .addEventListener("click", async () => {
+
+        if (
+            !currentAIAnalysis ||
+            currentAIAnalysis.needsHumanReview ||
+            !currentAIAnalysis.department
+        ) {
+
+            alert(
+                "This complaint requires human review before submission."
+            );
+
+            return;
+
+        }
+
+        const reviewedMessage =
+            document.getElementById("ai-review-message").value.trim();
+
+        if (!reviewedMessage || reviewedMessage.length < 10) {
+
+            alert("Please provide a valid complaint message.");
+
+            return;
+
+        }
+
+        const confirmButton =
+            document.getElementById("confirm-ai-complaint");
+
+        confirmButton.disabled = true;
+        confirmButton.textContent = "Submitting...";
+
+        try {
+
+            const data = await apiRequest(API_BASE, {
+
+                method: "POST",
+
+                body: JSON.stringify({
+                    subject: document.getElementById(
+                        "complaint-subject"
+                    ).value.trim(),
+
+                    description: originalComplaintDescription,
+
+                    reviewedMessage
+                })
+
+            });
+
+            document.getElementById(
+                "new-complaint-reference"
+            ).textContent = data.complaint.id;
+
+            document.getElementById(
+                "ai-complaint-review"
+            ).hidden = true;
+
+            successPanel.hidden = false;
+
+            await loadComplaints();
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        } catch (error) {
+
+            console.error("Complaint submission failed:", error);
+
+            alert(error.message);
+
+        } finally {
+
+            confirmButton.disabled = false;
+            confirmButton.textContent = "Confirm & Submit →";
+
+        }
+
+    });
 
 // ====================================
 // SELECTED FILES
