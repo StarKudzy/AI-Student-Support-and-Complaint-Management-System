@@ -136,7 +136,7 @@ let complaints = [
         id: "GIS-1044",
         subject: "Student Portal Login",
         department: "IT Support",
-        status: "progress",
+        status: "submitted",
         date: "23 Nov 2026",
         description: "I cannot access my student portal."
     },
@@ -986,6 +986,67 @@ app.post(
     }
 );
 
+// ====================================
+// GET INDIVIDUAL STUDENT COMPLAINT
+// ====================================
+
+app.get(
+    "/api/student/complaints/:id",
+    requireStudent,
+    async (req, res) => {
+        try {
+            const complaint = await Complaint.findOne({
+                reference: req.params.id,
+                student: req.session.user.id
+            }).lean();
+
+            if (!complaint) {
+                return res.status(404).json({
+                    message: "Complaint not found."
+                });
+            }
+
+            res.json({
+                complaint: {
+                    id: complaint.reference,
+                    subject: complaint.subject,
+                    description: complaint.description,
+                    department: complaint.department,
+                    category: complaint.category,
+                    priority: complaint.priority,
+                    secondaryDepartments: complaint.secondaryDepartments || [],
+                    status: complaint.status,
+                    aiAnalysis: complaint.aiAnalysis || null,
+
+                    date: complaint.createdAt
+                        ? complaint.createdAt.toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        })
+                        : ""
+                },
+
+                messages: (complaint.messages || []).map(message => ({
+                    sender: message.sender,
+                    name: message.name,
+                    message: message.message,
+
+                    time: message.createdAt
+                        ? message.createdAt.toLocaleString("en-GB")
+                        : ""
+                }))
+            });
+
+        } catch (error) {
+            console.error("Get individual complaint error:", error);
+
+            res.status(500).json({
+                message: "Unable to retrieve complaint details."
+            });
+        }
+    }
+);
 // GET ALL COMPLAINTS BELONGING TO THE LOGGED-IN STUDENT
 
 app.get("/api/student/complaints", requireStudent, async (req, res) => {
@@ -1442,44 +1503,122 @@ app.get("/api/staff/me", requireStaff, (req, res) => {
 });
 
 // ====================================
+// GET STAFF DEPARTMENT COMPLAINTS
+// ====================================
+
+app.get(
+    "/api/staff/complaints",
+    requireStaff,
+    async (req, res) => {
+
+        try {
+
+            const departmentComplaints = await Complaint.find({
+                department: req.session.user.department
+            })
+                .sort({ createdAt: -1 })
+                .lean();
+
+            res.json({
+
+                complaints: departmentComplaints.map(complaint => ({
+
+                    id: complaint.reference,
+                    subject: complaint.subject,
+                    department: complaint.department,
+                    status: complaint.status,
+
+                    date: complaint.createdAt.toLocaleDateString(
+                        "en-GB",
+                        {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        }
+                    ),
+
+                    studentId: complaint.studentId,
+                    description: complaint.description,
+
+                    category: complaint.category,
+                    priority: complaint.priority,
+
+                    secondaryDepartments:
+                        complaint.secondaryDepartments || [],
+
+                    aiAnalysis: complaint.aiAnalysis || null
+
+                }))
+
+            });
+
+        } catch (error) {
+
+            console.error("Get staff complaints error:", error);
+
+            res.status(500).json({
+                message: "Unable to retrieve department complaints."
+            });
+
+        }
+
+    }
+);
+
+
+
+// ====================================
 // GET DEPARTMENT COMPLAINTS
 // ====================================
 
-app.get("/api/staff/complaints", requireStaff, async (req, res) => {
+app.get(
+    "/api/staff/complaints",
+    requireStaff,
+    async (req, res) => {
+        try {
+            const departmentComplaints = await Complaint.find({
+                department: req.session.user.department
+            })
+                .sort({ createdAt: -1 })
+                .lean();
 
-    try {
+            res.json({
+                complaints: departmentComplaints.map(complaint => ({
+                    id: complaint.reference,
+                    subject: complaint.subject,
+                    department: complaint.department,
+                    status: complaint.status,
 
-        const departmentComplaints = await Complaint.find({
-            department: req.session.user.department
-        }).sort({ createdAt: -1 }).lean();
+                    date: complaint.createdAt.toLocaleDateString(
+                        "en-GB",
+                        {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                        }
+                    ),
 
-        res.json({
-            complaints: departmentComplaints.map(complaint => ({
-                id: complaint.reference,
-                subject: complaint.subject,
-                department: complaint.department,
-                status: complaint.status,
-                date: complaint.createdAt.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric"
-                }),
-                studentId: complaint.studentId,
-                description: complaint.description
-            }))
-        });
+                    studentId: complaint.studentId,
+                    description: complaint.description,
 
-    } catch (error) {
+                    // AI fields
+                    category: complaint.category,
+                    priority: complaint.priority,
+                    secondaryDepartments:
+                        complaint.secondaryDepartments || [],
+                    aiAnalysis: complaint.aiAnalysis || null
+                }))
+            });
 
-        console.error("Get staff complaints error:", error);
+        } catch (error) {
+            console.error("Get staff complaints error:", error);
 
-        res.status(500).json({
-            message: "Unable to retrieve department complaints."
-        });
-
+            res.status(500).json({
+                message: "Unable to retrieve department complaints."
+            });
+        }
     }
-
-});
+);
 
 
 // ====================================
@@ -1520,22 +1659,40 @@ app.patch("/api/staff/complaints/:id/status", requireStaff, async (req, res) => 
 
         await complaint.save();
 
-        res.json({
-            message: "Complaint status updated.",
-            complaint: {
-                id: complaint.reference,
-                subject: complaint.subject,
-                department: complaint.department,
-                status: complaint.status,
-                date: complaint.createdAt.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric"
-                }),
-                studentId: complaint.studentId,
-                description: complaint.description
+      res.json({
+
+    message: "Complaint status updated.",
+
+    complaint: {
+
+        id: complaint.reference,
+        subject: complaint.subject,
+        department: complaint.department,
+        status: complaint.status,
+
+        date: complaint.createdAt.toLocaleDateString(
+            "en-GB",
+            {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
             }
-        });
+        ),
+
+        studentId: complaint.studentId,
+        description: complaint.description,
+
+        category: complaint.category,
+        priority: complaint.priority,
+
+        secondaryDepartments:
+            complaint.secondaryDepartments || [],
+
+        aiAnalysis: complaint.aiAnalysis || null
+
+    }
+
+});
 
     } catch (error) {
 
@@ -1555,9 +1712,7 @@ app.patch("/api/staff/complaints/:id/status", requireStaff, async (req, res) => 
 // ====================================
 
 app.post("/api/staff/complaints/:id/messages", requireStaff, async (req, res) => {
-
     try {
-
         const { message } = req.body || {};
 
         if (
@@ -1595,7 +1750,6 @@ app.post("/api/staff/complaints/:id/messages", requireStaff, async (req, res) =>
         };
 
         complaint.messages.push(savedMessage);
-
         await complaint.save();
 
         const messageData = {
@@ -1605,7 +1759,6 @@ app.post("/api/staff/complaints/:id/messages", requireStaff, async (req, res) =>
             time: savedMessage.createdAt.toLocaleString("en-GB")
         };
 
-        // Deliver the saved reply to the student
         io.to(`complaint:${complaint.reference}`).emit(
             "new-message",
             messageData
@@ -1617,16 +1770,15 @@ app.post("/api/staff/complaints/:id/messages", requireStaff, async (req, res) =>
         });
 
     } catch (error) {
-
         console.error("Send staff reply error:", error);
 
         res.status(500).json({
             message: "Unable to send reply."
         });
-
     }
-
 });
+
+
 
 
 // ====================================
