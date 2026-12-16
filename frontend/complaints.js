@@ -121,11 +121,12 @@ function displayComplaints() {
     const selectedDepartment = departmentFilter.value;
 
     const filteredComplaints = complaints.filter(complaint => {
-
-        const matchesSearch =
-            complaint.id.toLowerCase().includes(searchText) ||
-            complaint.subject.toLowerCase().includes(searchText) ||
-            complaint.department.toLowerCase().includes(searchText);
+const matchesSearch =
+    (complaint.id || "").toLowerCase().includes(searchText) ||
+    (complaint.subject || "").toLowerCase().includes(searchText) ||
+    (complaint.department || "Awaiting assignment")
+        .toLowerCase()
+        .includes(searchText);
 
         const matchesStatus =
             selectedStatus === "all" ||
@@ -533,9 +534,15 @@ if (data.savedMessage) {
 // COMPLAINT PROGRESS
 // ====================================
 
+// ====================================
+// COMPLAINT PROGRESS
+// ====================================
+
 function updateProgress(status) {
 
     const tracker = document.getElementById("progress-tracker");
+
+    if (!tracker) return;
 
     tracker.innerHTML = "";
 
@@ -546,13 +553,14 @@ function updateProgress(status) {
         "Resolved"
     ];
 
-    let currentStep = 1;
+    const statusSteps = {
+        submitted: 0,
+        progress: 1,
+        action: 2,
+        resolved: 3
+    };
 
-    if (status === "action") {
-        currentStep = 2;
-    } else if (status === "resolved") {
-        currentStep = 3;
-    }
+    const currentStep = statusSteps[status] ?? 0;
 
     steps.forEach((step, index) => {
 
@@ -560,20 +568,16 @@ function updateProgress(status) {
 
         element.className = "progress-step";
 
-        if (index < currentStep) {
+        if (index < currentStep || status === "resolved") {
             element.classList.add("completed");
-        }
-
-        if (index === currentStep) {
+        } else if (index === currentStep) {
             element.classList.add("current");
         }
 
         const dot = document.createElement("span");
-
         dot.className = "progress-dot";
 
         const label = document.createElement("span");
-
         label.textContent = step;
 
         element.appendChild(dot);
@@ -584,7 +588,6 @@ function updateProgress(status) {
     });
 
 }
-
 
 // ====================================
 // AI ACTION SUMMARY
@@ -702,11 +705,19 @@ submitForm.addEventListener("submit", async event => {
     const submitButton =
         submitForm.querySelector('button[type="submit"]');
 
-    const reviewPanel =
-        document.getElementById("ai-complaint-review");
+    const confirmButton =
+        document.getElementById("confirm-ai-complaint");
+
+    const departmentElement =
+        document.getElementById("ai-recommended-department");
+
+    const messageField =
+        document.getElementById("ai-review-message");
 
     submitButton.disabled = true;
     submitButton.textContent = "✨ Analysing complaint...";
+
+    confirmButton.disabled = true;
 
     try {
 
@@ -726,55 +737,30 @@ submitForm.addEventListener("submit", async event => {
         originalComplaintDescription = description;
 
         recommendedComplaintMessage =
-            data.analysis.recommendedMessage || "";
+            data.analysis.recommendedMessage || description;
 
-        // Display AI recommendation
-        document.getElementById(
-            "ai-recommended-department"
-        ).textContent =
-            data.analysis.department || "Human review required";
+        // Display recommended department
+        departmentElement.textContent =
+            data.analysis.department || "Administrator review required";
 
-        document.getElementById(
-            "ai-department-reason"
-        ).textContent =
-            data.analysis.reason || "";
+        // Display suggested message
+        messageField.value = recommendedComplaintMessage;
 
-        // Set the initial message
-        document.getElementById(
-            "ai-review-message"
-        ).value = recommendedComplaintMessage;
-
-        // Reset message selection
+        // Select AI suggested message by default
         document.querySelector(
             'input[name="message-choice"][value="improved"]'
         ).checked = true;
 
-        // Display review panel
-        submitForm.hidden = true;
-        reviewPanel.hidden = false;
+        // Keep both form and assistant visible
+        submitForm.hidden = false;
 
-        // Prevent submission if AI requires human review
-        const confirmButton =
-            document.getElementById("confirm-ai-complaint");
+        document.getElementById(
+            "ai-complaint-review"
+        ).hidden = false;
 
-        if (
-            data.analysis.needsHumanReview ||
-            !data.analysis.department
-        ) {
-
-            confirmButton.disabled = true;
-
-            document.getElementById(
-                "ai-department-reason"
-            ).textContent =
-                data.analysis.reason ||
-                "Your complaint needs additional review before it can be submitted.";
-
-        } else {
-
-            confirmButton.disabled = false;
-
-        }
+        // Allow submission, including complaints requiring
+        // administrator review, subject to backend support.
+        confirmButton.disabled = false;
 
         window.scrollTo({
             top: 0,
@@ -790,7 +776,7 @@ submitForm.addEventListener("submit", async event => {
     } finally {
 
         submitButton.disabled = false;
-        submitButton.textContent = "✨ Continue with AI →";
+        submitButton.textContent = "✨ Get AI Support →";
 
     }
 
@@ -811,15 +797,11 @@ document.querySelectorAll(
             document.getElementById("ai-review-message");
 
         if (option.value === "original" && option.checked) {
-
             messageField.value = originalComplaintDescription;
-
         }
 
         if (option.value === "improved" && option.checked) {
-
             messageField.value = recommendedComplaintMessage;
-
         }
 
     });
@@ -834,34 +816,31 @@ document.querySelectorAll(
 document.getElementById("edit-original-complaint")
     .addEventListener("click", () => {
 
-        document.getElementById(
-            "ai-complaint-review"
-        ).hidden = true;
+        const descriptionField =
+            document.getElementById("complaint-description");
 
-        submitForm.hidden = false;
+        descriptionField.focus();
+
+        descriptionField.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
 
     });
 
 
 // ====================================
-// CONFIRM AND SUBMIT AI-REVIEWED COMPLAINT
+// CONFIRM AND SUBMIT COMPLAINT
 // ====================================
 
 document.getElementById("confirm-ai-complaint")
     .addEventListener("click", async () => {
 
-        if (
-            !currentAIAnalysis ||
-            currentAIAnalysis.needsHumanReview ||
-            !currentAIAnalysis.department
-        ) {
+        if (!currentAIAnalysis) {
 
-            alert(
-                "This complaint requires human review before submission."
-            );
+            alert("Please analyse your complaint first.");
 
             return;
-
         }
 
         const reviewedMessage =
@@ -872,7 +851,6 @@ document.getElementById("confirm-ai-complaint")
             alert("Please provide a valid complaint message.");
 
             return;
-
         }
 
         const confirmButton =
@@ -888,6 +866,7 @@ document.getElementById("confirm-ai-complaint")
                 method: "POST",
 
                 body: JSON.stringify({
+
                     subject: document.getElementById(
                         "complaint-subject"
                     ).value.trim(),
@@ -895,16 +874,20 @@ document.getElementById("confirm-ai-complaint")
                     description: originalComplaintDescription,
 
                     reviewedMessage
+
                 })
 
             });
 
+            // Display complaint reference
             document.getElementById(
                 "new-complaint-reference"
             ).textContent = data.complaint.id;
 
-            document.getElementById(
-                "ai-complaint-review"
+          
+
+            document.querySelector(
+                ".submission-workspace"
             ).hidden = true;
 
             successPanel.hidden = false;
@@ -916,11 +899,13 @@ document.getElementById("confirm-ai-complaint")
                 behavior: "smooth"
             });
 
+
         } catch (error) {
 
             console.error("Complaint submission failed:", error);
 
             alert(error.message);
+            
 
         } finally {
 

@@ -278,7 +278,7 @@
     aria-expanded="false"
     aria-controls="complaint-info-panel">
 
-    <span>☷ View Complaint Progress & AI Insights</span>
+    <span>☷ View AI Insights & Progress</span>
     <span id="details-arrow" aria-hidden="true">⌄</span>
 
 </button>
@@ -354,40 +354,52 @@
 
 
         <!-- RIGHT: COMPLAINT INFORMATION -->
-        <aside
+       <!-- RIGHT: AI INSIGHTS & COMPLAINT PROGRESS -->
+<aside
     class="complaint-info-panel"
     id="complaint-info-panel">
 
-            <!-- PROGRESS -->
-            <div class="info-card">
+    <!-- AI ANALYSIS -->
+    <div class="info-card ai-action-card">
 
+        <div class="panel-card-heading">
+            <span class="panel-icon">✦</span>
+
+            <div>
+                <h3>AI Support Insights</h3>
+                <small>Complaint status overview</small>
+            </div>
+        </div>
+
+        <div class="ai-insight-content">
+            <span class="ai-insight-label">CURRENT UPDATE</span>
+
+            <p id="ai-action-text">
+                Your complaint has been submitted and is awaiting review.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- COMPLAINT PROGRESS -->
+    <div class="info-card progress-card">
+
+        <div class="panel-card-heading">
+            <span class="panel-icon">◎</span>
+
+            <div>
                 <h3>Complaint Progress</h3>
-
-                <div id="progress-tracker" class="progress-tracker">
-                    <!-- JavaScript updates progress -->
-                </div>
-
+                <small>Track your request</small>
             </div>
+        </div>
 
+        <div id="progress-tracker" class="progress-tracker">
+            <!-- JavaScript updates progress -->
+        </div>
 
+    </div>
 
-
-            <!-- AI ACTION SUMMARY -->
-            <div class="info-card ai-action-card">
-
-                <h3>✨ AI Action Summary</h3>
-
-                <p id="ai-action-text"></p>
-
-                <small>
-                    Demonstration summary. AI integration
-                    will be connected later.
-                </small>
-
-            </div>
-
-        </aside>
-
+</aside>
     </div>
 
 </section>
@@ -412,32 +424,26 @@
 
 
     <!-- FORM CONTAINER -->
+   
+
+       <div class="submission-workspace">
+
+    <!-- LEFT: COMPLAINT FORM -->
     <div class="submit-form-container">
 
         <div class="form-heading">
-
             <div class="form-heading-icon">✎</div>
-
             <div>
                 <h2>New Support Request</h2>
-
-                <p>
-                    Complete the information below to
-                    submit your complaint.
-                </p>
+                <p>Tell us about the issue you're experiencing.</p>
             </div>
-
         </div>
-
 
         <form id="submit-complaint-form">
 
-            <!-- SUBJECT -->
             <div class="form-group">
-
                 <label for="complaint-subject">
-                    Complaint Subject
-                    <span class="required">*</span>
+                    Complaint Subject <span class="required">*</span>
                 </label>
 
                 <input
@@ -446,185 +452,172 @@
                     placeholder="e.g. Tuition payment not reflected"
                     maxlength="120"
                     required>
-
             </div>
 
-
-            <!-- DEPARTMENT AND CATEGORY -->
-            <div class="form-row">
-
-           
-
-
-
-            </div>
-
-
-            <!-- DESCRIPTION -->
             <div class="form-group">
-
                 <label for="complaint-description">
-                    Description
-                    <span class="required">*</span>
+                    Description <span class="required">*</span>
                 </label>
 
                 <textarea
                     id="complaint-description"
-                    rows="6"
+                    rows="9"
                     minlength="20"
                     maxlength="3000"
-                    placeholder="Please describe your issue in detail..."
+                    placeholder="Describe the issue you're experiencing..."
                     required></textarea>
-
-                
-
             </div>
 
-
-            <!-- ATTACHMENTS -->
             <div class="form-group">
-
                 <label for="complaint-files">
                     Supporting Documents (Optional)
                 </label>
 
                 <div class="file-upload-area">
-
-
-                   
-
-                    <small>
-                        PDF, JPG, PNG or Word documents
-                    </small>
-
                     <input
                         type="file"
                         id="complaint-files"
                         accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                         multiple>
 
+                    <small>PDF, JPG, PNG or Word documents</small>
                 </div>
 
-                <p id="upload-file-list"
-                   class="upload-file-list"></p>
-
-                
-
+                <p id="upload-file-list" class="upload-file-list"></p>
             </div>
 
-
-            <!-- FORM ACTIONS -->
             <div class="form-actions">
 
                 <button
                     type="button"
                     id="cancel-complaint-btn"
                     class="cancel-btn">
-
                     Cancel
-
                 </button>
 
-               <button
-    type="submit"
-    class="submit-btn">
-
-    ✨ Continue with AI →
-
-</button>
+                <button
+                    type="submit"
+                    class="submit-btn">
+                    ✨ Get AI Support →
+                </button>
 
             </div>
 
         </form>
 
-        <!-- ====================================
-     AI COMPLAINT REVIEW
-==================================== -->
-
-<div id="ai-complaint-review" class="ai-complaint-review" hidden>
-
-    <div class="ai-review-heading">
-        <h2>✨ AI Complaint Review</h2>
-
-        <p>
-            Review the suggested department and message
-            before submitting your complaint.
-        </p>
     </div>
 
-    <div class="ai-department-card">
 
-        <span>Recommended Department</span>
+    <!-- RIGHT: AI ASSISTANT -->
+    <aside id="ai-complaint-review" class="ai-assistant-panel">
 
-        <h3 id="ai-recommended-department">
-            Analysing...
-        </h3>
+        <div class="ai-assistant-header">
 
-        <p id="ai-department-reason"></p>
+            <div class="ai-assistant-avatar">✦</div>
 
-    </div>
+            <div>
+                <h2>AI Support Assistant</h2>
+                <span><i></i> Ready to assist</span>
+            </div>
 
-    <div class="ai-message-options">
+        </div>
 
-        <label class="ai-option">
-            <input
-                type="radio"
-                name="message-choice"
-                value="original"
-                checked>
-            Keep My Original Message
-        </label>
+        <div class="ai-assistant-content">
 
-        <label class="ai-option">
-            <input
-                type="radio"
-                name="message-choice"
-                value="improved">
-            Use Suggested Message
-        </label>
+            <div class="ai-welcome-message">
+                <strong>Hello! 👋</strong>
+                <p>
+                    I'll help organise your complaint and prepare
+                    a message for the appropriate university department.
+                </p>
+            </div>
 
-    </div>
+            <div class="ai-response-section">
 
-    <div class="form-group">
+                <span class="ai-section-label">RECOMMENDED DEPARTMENT</span>
 
-        <label for="ai-review-message">
-            Message to Submit
-        </label>
+                <div class="ai-department-card">
+                    <div class="ai-department-icon">▤</div>
 
-        <textarea
-            id="ai-review-message"
-            rows="8"></textarea>
+                    <div>
+                        <small>Assigned department</small>
+                        <h3 id="ai-recommended-department">
+                            Awaiting analysis
+                        </h3>
+                    </div>
+                </div>
 
-        <small>
-            You can edit this message before submitting.
-        </small>
+            </div>
 
-    </div>
+            <div class="ai-response-section">
 
-    <div class="form-actions">
+                <span class="ai-section-label">SUGGESTED MESSAGE</span>
 
-        <button
-            type="button"
-            id="edit-original-complaint"
-            class="cancel-btn">
-            ← Edit Complaint
-        </button>
+                <p class="ai-message-intro">
+                    You can use the suggested message or keep your original.
+                </p>
 
-        <button
-            type="button"
-            id="confirm-ai-complaint"
-            class="submit-btn">
+                <div class="ai-message-options">
 
-            Confirm & Submit →
+                    <label class="ai-option">
+                        <input
+                            type="radio"
+                            name="message-choice"
+                            value="improved"
+                            checked>
+                        <span>Use AI suggested message</span>
+                    </label>
 
-        </button>
+                    <label class="ai-option">
+                        <input
+                            type="radio"
+                            name="message-choice"
+                            value="original">
+                        <span>Use my original message</span>
+                    </label>
 
-    </div>
+                </div>
+
+                <div class="ai-message-preview">
+
+                    <div class="ai-preview-heading">
+                        <span>Message preview</span>
+                        <span>✎ Editable</span>
+                    </div>
+
+                    <textarea
+                        id="ai-review-message"
+                        rows="9"
+                        placeholder="Your selected message will appear here..."></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="ai-review-actions">
+
+                <button
+                    type="button"
+                    id="edit-original-complaint"
+                    class="cancel-btn">
+                    ← Edit Complaint
+                </button>
+
+                <button
+                    type="button"
+                    id="confirm-ai-complaint"
+                    class="submit-btn"
+                    disabled>
+                    Confirm & Submit →
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
 
 </div>
-
-    </div>
-
 
     <!-- SUBMISSION CONFIRMATION -->
     <div id="submission-success"
