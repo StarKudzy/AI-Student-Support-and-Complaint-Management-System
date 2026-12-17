@@ -352,6 +352,48 @@ aiAnalysis: {
 
 const Complaint = mongoose.model("Complaint", complaintSchema);
 
+
+// ====================================
+// STAFF DATABASE MODEL
+// ====================================
+
+const staffSchema = new mongoose.Schema({
+    staffId: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        uppercase: true
+    },
+
+    name: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    department: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    passwordHash: {
+        type: String,
+        required: true
+    },
+
+    active: {
+        type: Boolean,
+        default: true
+    }
+
+}, {
+    timestamps: true
+});
+
+const Staff = mongoose.model("Staff", staffSchema);
+
 // ====================================
 // AUTHENTICATION MIDDLEWARE
 // ====================================
@@ -1420,73 +1462,82 @@ app.post("/api/student/complaints/:id/messages", requireStudent, async (req, res
 
 app.post("/api/staff/login", loginLimiter, async (req, res) => {
 
-    const { staffId, password, department } = req.body || {};
+    try {
 
-    if (
-        typeof staffId !== "string" ||
-        typeof password !== "string" ||
-        typeof department !== "string"
-    ) {
-        return res.status(400).json({
-            message: "Please provide valid login information."
-        });
-    }
+        const { staffId, password, department } = req.body || {};
 
-    const staff = staffAccounts.find(
-        account =>
-            account.staffId === staffId.trim().toUpperCase()
-    );
-
-    if (!staff || !staff.active) {
-        return res.status(401).json({
-            message: "Invalid Staff ID, password or department."
-        });
-    }
-
-    const validPassword = await bcrypt.compare(
-        password,
-        staff.passwordHash
-    );
-
-    const validDepartment = department === staff.department;
-
-    if (!validPassword || !validDepartment) {
-        return res.status(401).json({
-            message: "Invalid Staff ID, password or department."
-        });
-    }
-
-    req.session.regenerate(error => {
-
-        if (error) {
-            return res.status(500).json({
-                message: "Unable to start login session."
+        if (
+            typeof staffId !== "string" ||
+            typeof password !== "string" ||
+            typeof department !== "string"
+        ) {
+            return res.status(400).json({
+                message: "Please provide valid login information."
             });
         }
 
-        req.session.user = {
-            staffId: staff.staffId,
-            name: staff.name,
-            department: staff.department,
-            role: "staff"
-        };
+        const staff = await Staff.findOne({
+            staffId: staffId.trim().toUpperCase()
+        });
 
-        req.session.save(saveError => {
+        if (!staff || !staff.active) {
+            return res.status(401).json({
+                message: "Invalid Staff ID, password or department."
+            });
+        }
 
-            if (saveError) {
+        const validPassword = await bcrypt.compare(
+            password,
+            staff.passwordHash
+        );
+
+        if (!validPassword || department !== staff.department) {
+            return res.status(401).json({
+                message: "Invalid Staff ID, password or department."
+            });
+        }
+
+        req.session.regenerate(error => {
+
+            if (error) {
                 return res.status(500).json({
-                    message: "Unable to save login session."
+                    message: "Unable to start login session."
                 });
             }
 
-            res.json({
-                message: "Login successful.",
-                user: req.session.user
+            req.session.user = {
+                staffId: staff.staffId,
+                name: staff.name,
+                department: staff.department,
+                role: "staff"
+            };
+
+            req.session.save(saveError => {
+
+                if (saveError) {
+                    return res.status(500).json({
+                        message: "Unable to save login session."
+                    });
+                }
+
+                res.json({
+                    message: "Login successful.",
+                    user: req.session.user
+                });
+
             });
 
         });
 
-    });
+    } catch (error) {
+
+        console.error("Staff login error:", error);
+
+        res.status(500).json({
+            message: "Unable to process staff login."
+        });
+
+    }
 
 });
 
@@ -1937,18 +1988,29 @@ app.get("/api/admin/me", requireAdmin, (req, res) => {
 // GET ALL STAFF ACCOUNTS (ADMIN)
 // ====================================
 
-app.get("/api/admin/staff", requireAdmin, (req, res) => {
+app.get("/api/admin/staff", requireAdmin, async (req, res) => {
 
-    const staff = staffAccounts.map(account => ({
-        staffId: account.staffId,
-        name: account.name,
-        department: account.department,
-        active: account.active
-    }));
+    try {
 
-    res.json({ staff });
+        const staff = await Staff.find()
+            .select("-passwordHash")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.json({ staff });
+
+    } catch (error) {
+
+        console.error("Get admin staff error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve staff accounts."
+        });
+
+    }
 
 });
+
 
 // ====================================
 // CREATE STAFF ACCOUNT (ADMIN)
@@ -1956,63 +2018,63 @@ app.get("/api/admin/staff", requireAdmin, (req, res) => {
 
 app.post("/api/admin/staff", requireAdmin, async (req, res) => {
 
-    const {
-        staffId,
-        name,
-        password,
-        department
-    } = req.body || {};
-
-    const allowedDepartments = [
-        "Student Finance",
-        "IT Support",
-        "Registry",
-        "Examinations",
-        "Student Services",
-        "General Support"
-    ];
-
-    if (
-        typeof staffId !== "string" ||
-        typeof name !== "string" ||
-        typeof password !== "string" ||
-        typeof department !== "string" ||
-        !staffId.trim() ||
-        !name.trim() ||
-        password.length < 8 ||
-        !allowedDepartments.includes(department)
-    ) {
-        return res.status(400).json({
-            message: "Provide a valid Staff ID, name, password of at least 8 characters and department."
-        });
-    }
-
-    const normalizedId = staffId.trim().toUpperCase();
-
-    const existingStaff = staffAccounts.some(
-        account => account.staffId === normalizedId
-    );
-
-    if (existingStaff) {
-        return res.status(409).json({
-            message: "A staff account with this ID already exists."
-        });
-    }
-
     try {
+
+        const {
+            staffId,
+            name,
+            password,
+            department
+        } = req.body || {};
+
+        const allowedDepartments = [
+            "Student Finance",
+            "IT Support",
+            "Registry",
+            "Examinations",
+            "Student Services",
+            "General Support"
+        ];
+
+        if (
+            typeof staffId !== "string" ||
+            typeof name !== "string" ||
+            typeof password !== "string" ||
+            typeof department !== "string" ||
+            !staffId.trim() ||
+            !name.trim() ||
+            password.length < 8 ||
+            !allowedDepartments.includes(department)
+        ) {
+            return res.status(400).json({
+                message: "Provide a valid Staff ID, name, password and department."
+            });
+        }
+
+        const normalizedId = staffId.trim().toUpperCase();
+
+        const existingStaff = await Staff.findOne({
+            staffId: normalizedId
+        });
+
+        if (existingStaff) {
+            return res.status(409).json({
+                message: "A staff account with this ID already exists."
+            });
+        }
+
         const passwordHash = await bcrypt.hash(password, 12);
 
-        const newStaff = {
+        const newStaff = await Staff.create({
             staffId: normalizedId,
             name: name.trim(),
             department,
             passwordHash,
             active: true
-        };
-
-        staffAccounts.push(newStaff);
+        });
 
         res.status(201).json({
+
             message: "Staff account created successfully.",
 
             staff: {
@@ -2021,14 +2083,23 @@ app.post("/api/admin/staff", requireAdmin, async (req, res) => {
                 department: newStaff.department,
                 active: newStaff.active
             }
+
         });
 
     } catch (error) {
-        console.error("Staff account creation failed:", error);
+
+        console.error("Staff account creation error:", error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "This Staff ID already exists."
+            });
+        }
 
         res.status(500).json({
             message: "Unable to create staff account."
         });
+
     }
 
 });
@@ -2061,6 +2132,60 @@ app.get("/api/admin/complaints", requireAdmin, async (req, res) => {
 
 });
 
+// ====================================
+// ADMIN DASHBOARD STATISTICS
+// ====================================
+
+app.get("/api/admin/statistics", requireAdmin, async (req, res) => {
+
+    try {
+
+        const [
+            totalComplaints,
+            totalStaff,
+            pendingActions,
+            resolvedComplaints,
+            activeStaff
+        ] = await Promise.all([
+
+            Complaint.countDocuments(),
+
+            Staff.countDocuments(),
+
+            Complaint.countDocuments({
+                status: { $in: ["submitted", "progress", "action"] }
+            }),
+
+            Complaint.countDocuments({
+                status: "resolved"
+            }),
+
+            Staff.countDocuments({
+                active: true
+            })
+
+        ]);
+
+        res.json({
+            totalComplaints,
+            totalStaff,
+            activeStaff,
+            pendingActions,
+            resolvedComplaints,
+            totalDepartments: 6
+        });
+
+    } catch (error) {
+
+        console.error("Admin statistics error:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve dashboard statistics."
+        });
+
+    }
+
+});
 
 // ====================================
 // GET COMPLAINTS AWAITING HUMAN REVIEW
@@ -2235,20 +2360,32 @@ async function startServer() {
 
     console.log("MongoDB connected successfully.");
 
+    // ====================================
+// INITIAL STAFF ACCOUNT
+// ====================================
+
+const existingDemoStaff = await Staff.findOne({
+    staffId: process.env.DEMO_STAFF_ID.trim().toUpperCase()
+});
+
+if (!existingDemoStaff) {
+
     const staffPasswordHash = await bcrypt.hash(
         process.env.DEMO_STAFF_PASSWORD,
         12
     );
 
-    staffAccounts = [
-        {
-            staffId: process.env.DEMO_STAFF_ID.trim().toUpperCase(),
-            name: process.env.DEMO_STAFF_NAME,
-            department: process.env.DEMO_STAFF_DEPARTMENT,
-            passwordHash: staffPasswordHash,
-            active: true
-        }
-    ];
+    await Staff.create({
+        staffId: process.env.DEMO_STAFF_ID.trim().toUpperCase(),
+        name: process.env.DEMO_STAFF_NAME,
+        department: process.env.DEMO_STAFF_DEPARTMENT,
+        passwordHash: staffPasswordHash,
+        active: true
+    });
+
+    console.log("Initial staff account created.");
+
+}
 
     const adminPasswordHash = await bcrypt.hash(
         process.env.DEMO_ADMIN_PASSWORD,
