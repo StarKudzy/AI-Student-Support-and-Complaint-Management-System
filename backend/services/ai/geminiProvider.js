@@ -52,9 +52,10 @@ async function generateWithGemini({ systemPrompt, userPrompt }) {
                     ],
 
                     generationConfig: {
-                        responseMimeType: "application/json",
-                        temperature: 0.2
-                    }
+    responseMimeType: "application/json",
+    temperature: 0.2,
+    maxOutputTokens: 700
+}
                 }),
 
                 signal: controller.signal

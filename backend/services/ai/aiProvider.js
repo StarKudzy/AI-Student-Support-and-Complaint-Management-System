@@ -4,8 +4,13 @@ const {
     generateWithOllama
 } = require("./ollamaProvider");
 
+const {
+    generateWithGemini
+} = require("./geminiProvider");
+
 
 const providers = {
+    gemini: generateWithGemini,
     ollama: generateWithOllama
 };
 

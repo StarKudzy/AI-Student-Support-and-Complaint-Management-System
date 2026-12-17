@@ -2105,6 +2105,42 @@ app.post("/api/admin/staff", requireAdmin, async (req, res) => {
 });
 
 // ====================================
+// DELETE STAFF ACCOUNT (ADMIN)
+// ====================================
+
+app.delete("/api/admin/staff/:staffId", requireAdmin, async (req, res) => {
+
+    try {
+
+        const staffId = req.params.staffId.trim().toUpperCase();
+
+        const deletedStaff = await Staff.findOneAndDelete({
+            staffId: staffId
+        });
+
+        if (!deletedStaff) {
+            return res.status(404).json({
+                message: "Staff account not found."
+            });
+        }
+
+        res.json({
+            message: "Staff account deleted successfully."
+        });
+
+    } catch (error) {
+
+        console.error("Delete staff account error:", error);
+
+        res.status(500).json({
+            message: "Unable to delete staff account."
+        });
+
+    }
+
+});
+
+// ====================================
 // GET ALL REAL COMPLAINTS (ADMIN)
 // ====================================
 

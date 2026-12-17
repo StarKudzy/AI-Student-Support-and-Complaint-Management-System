@@ -51,9 +51,11 @@ async function generateWithOllama({ systemPrompt, userPrompt }) {
                     keep_alive:
                         process.env.OLLAMA_KEEP_ALIVE || "10m",
 
-                    options: {
-                        temperature: 0.1
-                    }
+                   options: {
+    temperature: 0.1,
+    num_predict: 512,
+    num_ctx: 4096
+}
                 }),
 
                 signal: controller.signal
@@ -76,6 +78,30 @@ async function generateWithOllama({ systemPrompt, userPrompt }) {
         }
 
         const data = await response.json();
+        console.log("========== OLLAMA PERFORMANCE ==========");
+console.log(
+    "Total:",
+    (data.total_duration / 1e9).toFixed(2),
+    "seconds"
+);
+console.log(
+    "Model loading:",
+    (data.load_duration / 1e9).toFixed(2),
+    "seconds"
+);
+console.log(
+    "Prompt processing:",
+    (data.prompt_eval_duration / 1e9).toFixed(2),
+    "seconds"
+);
+console.log(
+    "Response generation:",
+    (data.eval_duration / 1e9).toFixed(2),
+    "seconds"
+);
+console.log("Prompt tokens:", data.prompt_eval_count);
+console.log("Generated tokens:", data.eval_count);
+console.log("========================================");
 
         const content = data.message?.content;
 
