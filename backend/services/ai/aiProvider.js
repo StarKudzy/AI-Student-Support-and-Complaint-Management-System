@@ -85,20 +85,28 @@ async function generateAIResponse({
     }
 
 
-    try {
+ try {
 
-        const result = await primary({
-            systemPrompt,
-            userPrompt
-        });
+    console.log(`Starting ${primaryProvider.toUpperCase()} AI...`);
 
-        return {
-            success: true,
-            provider: primaryProvider,
-            data: result
-        };
+    const startTime = Date.now();
 
-    } catch (primaryError) {
+    const result = await primary({
+        systemPrompt,
+        userPrompt
+    });
+
+    console.log(
+        `${primaryProvider.toUpperCase()} AI SUCCESS | ${((Date.now() - startTime) / 1000).toFixed(2)} seconds`
+    );
+
+    return {
+        success: true,
+        provider: primaryProvider,
+        data: result
+    };
+
+} catch (primaryError) {
 
         console.error(
             `${primaryProvider} AI failed:`,
@@ -121,10 +129,16 @@ async function generateAIResponse({
                 `Switching AI provider to ${fallbackProvider}.`
             );
 
-            const result = await fallback({
-                systemPrompt,
-                userPrompt
-            });
+           const fallbackStartTime = Date.now();
+
+const result = await fallback({
+    systemPrompt,
+    userPrompt
+});
+
+console.log(
+    `${fallbackProvider.toUpperCase()} AI SUCCESS (FALLBACK) | ${((Date.now() - fallbackStartTime) / 1000).toFixed(2)} seconds`
+);
 
             return {
                 success: true,

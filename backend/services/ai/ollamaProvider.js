@@ -8,8 +8,8 @@ async function generateWithOllama({ systemPrompt, userPrompt }) {
     const model =
         process.env.OLLAMA_MODEL || "qwen2.5:3b";
 
-    const timeoutMs =
-        Number(process.env.AI_TIMEOUT_MS) || 60000;
+   const timeoutMs =
+    Number(process.env.OLLAMA_TIMEOUT_MS) || 45000;
 
     const controller = new AbortController();
 
