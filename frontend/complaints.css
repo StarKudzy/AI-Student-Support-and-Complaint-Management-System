@@ -1988,29 +1988,29 @@ body:has(.complaint-details:not([hidden])) .topbar {
     background: #f0faec;
     border-left: 4px solid #b6ff00;
     padding: 22px;
-    border-radius: 12px;
-    margin-bottom: 25px;
+    border-radius: 6px;
+    margin-bottom: 15px;
 }
 
 .ai-department-card span {
-    font-size: 13px;
+    font-size: 10px;
     color: #68776d;
 }
 
 .ai-department-card h3 {
     color: #003b24;
-    margin: 10px 0;
+    margin: 16px 0;
 }
 
 .ai-department-card p {
     color: #53665b;
-    line-height: 1.6;
+    line-height: 1.1;
 }
 
 .ai-message-options {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 6px;
     margin-bottom: 25px;
 }
 
@@ -2520,4 +2520,2333 @@ body:has(.complaint-details:not([hidden])) .topbar {
     .ai-review-actions {
         gap: 9px;
     }
+}
+
+
+/* =====================================
+   AI ASSISTANT - PREMIUM EMPTY STATE
+===================================== */
+
+.ai-assistant-content {
+    padding: 22px;
+}
+
+.ai-welcome-message {
+    background: linear-gradient(135deg, #f1faed, #f8fcf5);
+    border: 1px solid #e1efda;
+    border-radius: 15px;
+    padding: 19px;
+    margin-bottom: 25px;
+}
+
+.ai-welcome-message strong {
+    color: #00452d;
+    font-size: 16px;
+}
+
+.ai-welcome-message p {
+    color: #718078;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+/* Process heading */
+
+.ai-process-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #174b35;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.ai-sparkle {
+    color: #8bc900;
+    font-size: 19px;
+}
+
+/* Process steps */
+
+.ai-process-step {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    margin-bottom: 11px;
+    background: #ffffff;
+    border: 1px solid #e9eee9;
+    border-radius: 13px;
+    transition: all 0.2s ease;
+}
+
+.ai-process-step:hover {
+    transform: translateY(-2px);
+    border-color: #b6e77b;
+    box-shadow: 0 5px 16px rgba(0, 65, 38, 0.06);
+}
+
+.process-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff8e9;
+    color: #007342;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.ai-process-step strong {
+    display: block;
+    color: #174b35;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.ai-process-step small {
+    color: #89958d;
+    font-size: 11px;
+}
+
+.process-check {
+    margin-left: auto;
+    color: #a4c68a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* AI footer */
+
+.ai-powered-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 23px;
+    padding: 13px;
+    color: #718578;
+    background: #f5f9f3;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.ai-powered-note span {
+    color: #80bd00;
+    font-size: 15px;
+}
+
+/* Mobile */
+
+@media (max-width: 750px) {
+    .ai-assistant-content {
+        padding: 16px;
+    }
+
+    .ai-process-step {
+        padding: 12px;
+    }
+}
+
+/* =========================================
+   PREMIUM AI ASSISTANT DESIGN
+========================================= */
+
+.submission-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+/* AI PANEL */
+
+.ai-assistant-panel {
+    border: 1px solid #d8eadb;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(0, 59, 36, 0.07);
+}
+
+/* HERO */
+
+.ai-hero {
+    position: relative;
+    min-height: 140px;
+    padding: 18px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, #20a85c 0, transparent 40%),
+        linear-gradient(125deg, #003b24, #006b3d);
+    color: #ffffff;
+}
+
+.ai-hero-heading {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.ai-assistant-avatar {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #b6ff00;
+    color: #003b24;
+    font-size: 26px;
+    box-shadow: 0 5px 18px rgba(182, 255, 0, 0.2);
+}
+
+.ai-hero h2 {
+    margin: 0 0 7px;
+    color: #ffffff;
+    font-size: 19px;
+}
+
+.ai-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #d7eddf;
+    font-size: 12px;
+}
+
+.ai-status i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b6ff00;
+}
+
+/* ROBOT ILLUSTRATION */
+
+.ai-robot {
+    position: absolute;
+    right: 35px;
+    bottom: 17px;
+    width: 120px;
+    height: 120px;
+    z-index: 2;
+}
+
+.robot-head {
+    position: absolute;
+    top: 17px;
+    left: 18px;
+    width: 85px;
+    height: 70px;
+    border: 5px solid #e8f6e8;
+    border-radius: 27px;
+    background: linear-gradient(145deg, #ffffff, #bce7c5);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.robot-face {
+    position: absolute;
+    inset: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #087d42, #003b24);
+    color: #b6ff00;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.robot-ear {
+    position: absolute;
+    top: 17px;
+    width: 12px;
+    height: 30px;
+    border-radius: 8px;
+    background: #b6ff00;
+}
+
+.robot-ear.left {
+    left: -16px;
+}
+
+.robot-ear.right {
+    right: -16px;
+}
+
+.robot-antenna {
+    position: absolute;
+    top: 0;
+    left: 58px;
+    width: 5px;
+    height: 23px;
+    background: #d5efdc;
+    border-radius: 5px;
+}
+
+.robot-body {
+    position: absolute;
+    bottom: 0;
+    left: 32px;
+    width: 60px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px 18px 10px 10px;
+    background: linear-gradient(145deg, #ffffff, #bce7c5);
+    color: #00733c;
+    font-size: 19px;
+}
+
+.ai-wave {
+    position: absolute;
+    bottom: -65px;
+    left: -5%;
+    width: 115%;
+    height: 110px;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(90deg, #e9ffe1, #b6ff00);
+    opacity: 0.95;
+}
+
+/* ASSISTANT CONTENT */
+
+.ai-assistant-content {
+    position: relative;
+    padding: 24px;
+    background: #ffffff;
+}
+
+/* WELCOME CARD */
+
+.ai-welcome-message {
+    position: relative;
+    z-index: 2;
+    margin-top: -1px;
+    margin-bottom: 27px;
+    padding: 19px;
+    border: 1px solid #e0efdc;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f1faed, #ffffff);
+}
+
+.ai-welcome-message strong {
+    color: #00452d;
+    font-size: 20px;
+}
+
+.ai-welcome-message p {
+    margin: 8px 0 0;
+    color: #53685b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* PROCESS HEADING */
+
+.ai-process-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 18px;
+    color: #174b35;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ai-process-heading span {
+    color: #8bc900;
+    font-size: 21px;
+}
+
+/* THREE PROCESS CARDS */
+
+.ai-process-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.ai-process-step {
+    position: relative;
+    min-width: 0;
+    min-height: 155px;
+    padding: 17px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid #e0eee0;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #ffffff, #f5faf2);
+    box-shadow: 0 6px 15px rgba(0, 59, 36, 0.05);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ai-process-step.featured {
+    border-color: #b6ed79;
+    background: linear-gradient(145deg, #f7ffef, #ffffff);
+    box-shadow: 0 8px 20px rgba(119, 190, 31, 0.12);
+}
+
+.ai-process-step:hover {
+    transform: translateY(-4px);
+    border-color: #a4d76b;
+}
+
+.process-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    border-radius: 15px;
+    background: #eaf8e3;
+    color: #008344;
+    font-size: 25px;
+}
+
+.featured .process-icon {
+    background: #efffda;
+    color: #68b500;
+    font-size: 29px;
+}
+
+.ai-process-step strong {
+    color: #003b24;
+    font-size: 14px;
+}
+
+.ai-process-step small {
+    margin-top: 5px;
+    color: #77877c;
+    font-size: 11px;
+}
+
+.process-number {
+    position: absolute;
+    bottom: -12px;
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #087c3e;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* AI FOOTER */
+
+.ai-powered-note {
+    width: fit-content;
+    margin: 35px auto 5px;
+    padding: 13px 25px;
+    border: 1px solid #e2f2dc;
+    border-radius: 30px;
+    background: #f1faeb;
+    color: #41644a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ai-powered-note span {
+    margin-right: 7px;
+    color: #82c500;
+}
+
+/* ANALYSIS RESULTS */
+
+#ai-analysis-results[hidden] {
+    display: none !important;
+}
+
+#ai-analysis-results:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ai-department-card {
+    border-radius: 14px;
+    border: 1px solid #dcebd8;
+    background: #f3faef;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+    .submission-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ai-robot {
+        right: 45px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ai-hero {
+        min-height: 155px;
+        padding: 20px;
+    }
+
+    .ai-robot {
+        right: 15px;
+        transform: scale(0.8);
+        transform-origin: bottom right;
+    }
+
+    .ai-assistant-content {
+        padding: 17px;
+    }
+
+    .ai-process-steps {
+        gap: 8px;
+    }
+
+    .ai-process-step {
+        min-height: 135px;
+        padding: 12px 5px;
+    }
+
+    .process-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* =========================================
+   SUBMIT PAGE — FINAL LAYOUT REFINEMENT
+========================================= */
+
+/* Align page title with student account */
+#submit-complaint-section {
+    position: relative;
+}
+
+.submit-page-header {
+    position: absolute;
+    top: -76px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 5;
+}
+
+.submit-page-header h1 {
+    margin: 0;
+    font-size: 25px;
+    color: #003b24;
+}
+
+/* Move both panels upwards */
+.submission-workspace {
+    margin-top: -58px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* Slightly reduce form dimensions */
+.submission-workspace .submit-form-container {
+    padding: 22px;
+}
+
+.form-heading {
+    margin-bottom: 15px;
+    padding-bottom: 13px;
+}
+
+#submit-complaint-form .form-group {
+    margin-bottom: 12px;
+}
+
+#complaint-description {
+    height: 100px;
+    min-height: 100px;
+}
+
+/* =========================================
+   COMPACT AI ASSISTANT
+========================================= */
+
+.ai-hero {
+    min-height: 145px;
+    padding: 22px;
+}
+
+.ai-robot {
+    transform: scale(0.82);
+    transform-origin: bottom right;
+    right: 25px;
+}
+
+.ai-assistant-content {
+    padding: 19px;
+    gap: 16px;
+}
+
+.ai-welcome-message {
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.ai-welcome-message strong {
+    font-size: 17px;
+}
+
+.ai-welcome-message p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Smaller process cards */
+.ai-process-heading {
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+.ai-process-steps {
+    gap: 10px;
+}
+
+.ai-process-step {
+    min-height: 125px;
+    padding: 12px 7px;
+    border-radius: 15px;
+}
+
+.process-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 9px;
+    font-size: 21px;
+}
+
+.ai-process-step strong {
+    font-size: 12px;
+}
+
+.ai-process-step small {
+    font-size: 10px;
+}
+
+.process-number {
+    width: 23px;
+    height: 23px;
+    font-size: 9px;
+    bottom: -10px;
+}
+
+.ai-powered-note {
+    margin-top: 25px;
+    padding: 10px 20px;
+    font-size: 11px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+
+
+/* SUBMIT PAGE TOPBAR */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 75px;
+}
+
+.submit-topbar-title {
+    display: none;
+    margin: 0;
+    color: #003b24;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+/* Show title only on submission page */
+body:has(#submit-complaint-section:not([hidden]))
+.submit-topbar-title {
+    display: block;
+}
+
+/* Remove old separate heading */
+.submit-page-header {
+    display: none;
+}
+
+/* Panels start directly below topbar */
+.submission-workspace {
+    margin-top: 0;
+    gap: 20px;
+    align-items: start;
+}
+
+/* =================================
+   MATCH SUBMISSION PANEL HEIGHTS
+================================= */
+
+.submission-workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.submit-form-container,
+.ai-assistant-panel {
+    height: 100%;
+    min-height: 635px;
+    box-sizing: border-box;
+}
+
+/* Keep form content organised */
+.submit-form-container {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .submission-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .submit-form-container,
+    .ai-assistant-panel {
+        min-height: auto;
+        height: auto;
+    }
+}
+
+#ai-review-message {
+    background: #f7faf7;
+    border: 1px solid #dce8dc;
+    cursor: default;
+    resize: none;
+}
+
+/* ==========================================
+   FIXED SUBMISSION PAGE — INTERNAL SCROLLING
+========================================== */
+
+/* Prevent the entire page from scrolling */
+body:has(#submit-complaint-section:not([hidden])) {
+    overflow: hidden;
+    height: 100dvh;
+}
+
+/* Keep the submission page within the available viewport */
+#submit-complaint-section:not([hidden]) {
+    height: calc(100dvh - 120px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Keep the page heading stationary */
+#submit-complaint-section .submit-page-header {
+    flex-shrink: 0;
+    margin-bottom: 14px;
+}
+
+/* Two equal-height panels */
+#submit-complaint-section .submission-workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+/* ==========================================
+   LEFT PANEL — COMPLAINT FORM
+========================================== */
+
+#submit-complaint-section .submit-form-container {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Form content scrolls independently */
+#submit-complaint-form {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px;
+    overscroll-behavior: contain;
+}
+
+/* Keep form buttons visible */
+#submit-complaint-form .form-actions {
+    flex-shrink: 0;
+    background: #ffffff;
+    padding-top: 14px;
+    margin-top: 10px;
+}
+
+/* ==========================================
+   RIGHT PANEL — AI ASSISTANT
+========================================== */
+
+#submit-complaint-section .ai-assistant-panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Keep AI hero/header stationary */
+#submit-complaint-section .ai-hero {
+    flex-shrink: 0;
+}
+
+/* Only assistant content scrolls */
+#submit-complaint-section .ai-assistant-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 18px;
+}
+
+/* Keep confirmation actions visible */
+#submit-complaint-section .ai-review-actions {
+    position: sticky;
+    bottom: -18px;
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 14px 0 4px;
+    margin-top: 8px;
+    z-index: 5;
+}
+
+/* Independent message preview scrolling */
+#submit-complaint-section #ai-review-message {
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+/* ==========================================
+   SCROLLBAR DESIGN
+========================================== */
+
+#submit-complaint-section .submit-form-container,
+#submit-complaint-section #submit-complaint-form,
+#submit-complaint-section .ai-assistant-content {
+    scrollbar-width: thin;
+    scrollbar-color: #b7d6a5 transparent;
+}
+
+#submit-complaint-section ::-webkit-scrollbar {
+    width: 6px;
+}
+
+#submit-complaint-section ::-webkit-scrollbar-thumb {
+    background: #b7d6a5;
+    border-radius: 10px;
+}
+
+/* ==========================================
+   SMALLER SCREENS
+========================================== */
+
+@media (max-width: 1050px) {
+
+    body:has(#submit-complaint-section:not([hidden])) {
+        overflow-y: auto;
+        height: auto;
+    }
+
+    #submit-complaint-section:not([hidden]) {
+        height: auto;
+        overflow: visible;
+    }
+
+    #submit-complaint-section .submission-workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    #submit-complaint-section .submit-form-container,
+    #submit-complaint-section .ai-assistant-panel {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    #submit-complaint-form,
+    #submit-complaint-section .ai-assistant-content {
+        overflow: visible;
+    }
+
+    #submit-complaint-form .form-actions {
+        position: static;
+    }
+
+    #submit-complaint-section .ai-review-actions {
+        position: static;
+    }
+}
+
+/* =========================================
+   AI SUPPORT INSIGHTS — HIGHLIGHT CARD
+========================================= */
+
+.ai-action-card {
+    position: relative;
+    padding: 20px !important;
+    overflow: hidden;
+    border: 1px solid #dcebd5 !important;
+    border-left: 4px solid #b6ff00 !important;
+    border-radius: 17px !important;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #f2fae9 100%
+    ) !important;
+
+    box-shadow: 0 5px 18px rgba(0, 59, 36, 0.06);
+}
+
+/* Heading */
+.ai-action-card h3 {
+    margin: 0 0 18px;
+    color: #003b24;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Highlight the actual AI summary */
+.ai-action-card #ai-action-text {
+    position: relative;
+    margin: 10px 0 0;
+    padding: 17px 18px;
+
+    background: linear-gradient(
+        115deg,
+        #e7ffad 0%,
+        #d4f58a 100%
+    );
+
+    border: 1px solid #c5eb75;
+    border-radius: 12px;
+
+    color: #003b24;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.65;
+
+    box-shadow: 0 3px 10px rgba(105, 160, 35, 0.08);
+}
+
+/* Small label above the highlighted summary */
+.ai-action-card #ai-action-text::before {
+    content: "LATEST UPDATE";
+    display: block;
+    margin-bottom: 7px;
+
+    color: #47751d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+/* Remove unnecessary demonstration text */
+.ai-action-card small {
+    display: none;
+}
+
+/* Subtle decorative accent */
+.ai-action-card::after {
+    content: "✦";
+    position: absolute;
+    top: 17px;
+    right: 19px;
+
+    color: #9bdc00;
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+/* =========================================
+   COMPACT HEADER — COMPLAINT DETAILS
+========================================= */
+
+/* Reduce top navigation height */
+body:has(.complaint-details:not([hidden])) .topbar {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 4px;
+    margin: 0 0 8px;
+    flex-shrink: 0;
+}
+
+/* Smaller student avatar */
+.student-account .student-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 15px;
+}
+
+/* Compact account information */
+.student-information strong {
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.student-information span {
+    font-size: 12px;
+}
+
+/* Give the complaint workspace the recovered space */
+.complaint-details:not([hidden]) {
+    height: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Reduce spacing below complaint heading */
+.details-header {
+    padding: 12px 20px;
+    margin-bottom: 8px;
+}
+
+/* Keep both panels within the available height */
+.conversation-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.complaint-info-panel {
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 3px;
+    scrollbar-width: thin;
+    scrollbar-color: #b7d6a5 transparent;
+}
+
+/* COMPACT COMPLAINT HEADER */
+
+.complaint-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 85px;
+    padding: 10px 28px;
+}
+
+.active-complaint-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.active-complaint-heading h1 {
+    font-size: 23px;
+    color: #00452f;
+    margin: 0 0 7px;
+}
+
+.active-complaint-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #748078;
+}
+
+.active-complaint-meta strong {
+    color: #00452f;
+}
+
+.complaint-topbar .student-account {
+    flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+    .complaint-topbar {
+        align-items: flex-start;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .active-complaint-heading h1 {
+        font-size: 17px;
+    }
+
+    .active-complaint-meta {
+        gap: 5px;
+        flex-direction: column;
+        font-size: 11px;
+    }
+}
+
+/* AI ANALYSIS LOADING SPINNER */
+
+.ai-loading-spinner {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: aiSpin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 9px;
+}
+
+@keyframes aiSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Disabled loading button */
+
+.submit-btn:disabled {
+    opacity: 0.85;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   FINAL SUBMISSION PAGE POSITIONING
+========================================== */
+
+/* Compact the account navigation on the submit page */
+body:has(#submit-complaint-section:not([hidden])) .topbar {
+    min-height: 55px;
+    height: 55px;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 8px;
+}
+
+/* Move the student account slightly upwards */
+body:has(#submit-complaint-section:not([hidden])) .student-account {
+    transform: translateY(-5px);
+}
+
+/* Move both submission panels upwards */
+#submit-complaint-section .submission-workspace {
+    margin-top: -20px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Keep both panels within the available screen */
+#submit-complaint-section .submit-form-container,
+#submit-complaint-section .ai-assistant-panel {
+    min-height: 0;
+    height: 100%;
+}
+
+/* Reduce unnecessary form spacing */
+#submit-complaint-section .submit-form-container {
+    padding: 20px;
+}
+
+#submit-complaint-section .form-heading {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+}
+
+#submit-complaint-section #submit-complaint-form .form-group {
+    margin-bottom: 10px;
+}
+
+#submit-complaint-section #complaint-description {
+    height: 85px;
+    min-height: 85px;
+}
+
+/* Keep the two-column layout on desktop */
+@media (min-width: 1051px) {
+    #submit-complaint-section .submission-workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* FIX SUBMISSION PANEL TOP CLIPPING */
+
+#submit-complaint-section {
+    overflow: visible !important;
+}
+
+#submit-complaint-section .submission-workspace {
+    margin-top: 0 !important;
+    padding-top: 18px !important;
+    overflow: visible !important;
+    align-items: stretch;
+}
+
+#submit-complaint-section .submit-form-container,
+#submit-complaint-section .ai-assistant-panel {
+    border-radius: 22px !important;
+    overflow: hidden;
+    position: relative;
+    margin-top: 0;
+}
+
+
+#submit-complaint-form #complaint-description {
+    height: 150px !important;
+    min-height: 115px !important;
+}
+
+#submit-complaint-form .form-group:has(.file-upload-area) {
+    margin-top: 34px;
+}
+
+#submit-complaint-form .form-actions {
+    justify-content: center !important;
+    gap: 2px;
+    margin-top: 17px !important;
+    padding-top: 20px !important;
+}
+
+#submit-complaint-form .cancel-btn,
+#submit-complaint-form .submit-btn {
+    min-width: 100px;
+    min-height: 30px;
+    padding: 10px 18px;
+    font-size: 15px;
+    background: #b6ff00 !important;
+    color: #003b24 !important;
+}
+
+
+/* =====================================
+   COMPACT AI REVIEW SCREEN
+===================================== */
+
+.ai-analysis-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 20px;
+    height: 100%;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+/* Message selection */
+
+.ai-analysis-results .ai-message-options {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+}
+
+.ai-analysis-results .ai-option {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid #dce5dc;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-analysis-results .ai-option:has(input:checked) {
+    background: #f1faeb;
+    border-color: #70a943;
+}
+
+.ai-analysis-results .ai-option input {
+    accent-color: #087c50;
+}
+
+/* Large message preview */
+
+.ai-analysis-results .ai-message-preview {
+    flex: 1;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #dce5dc;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ai-analysis-results .ai-preview-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #f5f8f5;
+    border-bottom: 1px solid #dce5dc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ai-analysis-results #ai-review-message {
+    flex: 1;
+    width: 100%;
+    min-height: 150px;
+    padding: 15px;
+    border: none;
+    outline: none;
+    resize: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #34443b;
+    background: #fff;
+}
+
+/* Small centred buttons */
+
+.ai-analysis-results .ai-review-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    margin: 0;
+}
+
+.ai-analysis-results .ai-review-actions button {
+    width: auto;
+    min-width: 105px;
+    padding: 10px 18px;
+    min-height: 38px;
+    border-radius: 9px;
+    background: #b6ff00;
+    color: #003b24;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ai-analysis-results .ai-review-actions button:hover {
+    background: #a5e900;
+}
+
+.ai-analysis-results .ai-review-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Remove unnecessary spacing */
+
+.ai-assistant-content:has(.ai-analysis-results:not([hidden])) {
+    padding: 0;
+    overflow: hidden;
+}
+
+.ai-analysis-results[hidden] {
+    display: none !important;
+}
+
+/* AI REVIEW - FINAL LAYOUT */
+
+.ai-analysis-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 18px;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* Department card */
+
+.ai-department-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    background: #f1faeb;
+    border: 1px solid #dcebd4;
+    border-radius: 12px;
+}
+
+.ai-department-card span {
+    font-size: 13px;
+    color: #68766d;
+}
+
+.ai-department-card strong {
+    color: #003b24;
+    font-size: 17px;
+}
+
+/* Selection options */
+
+.ai-message-options {
+    display: flex;
+    gap: 10px;
+}
+
+.ai-option {
+    flex: 1;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+}
+
+/* Message preview gets the available space */
+
+.ai-message-preview {
+    flex: 1;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.ai-message-preview textarea {
+    flex: 1;
+    min-height: 140px;
+}
+
+/* Buttons side by side */
+
+.ai-review-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.ai-review-actions button {
+    width: auto !important;
+    min-width: 105px;
+    min-height: 38px;
+    padding: 9px 18px !important;
+    font-size: 13px !important;
+    background: #b6ff00 !important;
+    color: #003b24 !important;
+    border: none !important;
+    border-radius: 9px;
+}
+
+/* ==========================================
+   FINAL AI COMPLAINT REVIEW DESIGN
+========================================== */
+
+#ai-analysis-results:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* Hide welcome and journey when results appear */
+
+.ai-assistant-content:has(#ai-analysis-results:not([hidden]))
+.ai-welcome-message,
+.ai-assistant-content:has(#ai-analysis-results:not([hidden]))
+.ai-process-preview {
+    display: none !important;
+}
+
+/* DEPARTMENT CARD */
+
+.ai-analysis-results .ai-department-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 15px;
+    background: #f0faeb;
+    border: 1px solid #dcebd4;
+    border-radius: 7px;
+}
+
+
+
+.ai-analysis-results .ai-department-card h3 {
+    flex: 1;
+    margin: 0;
+    color: #003b24;
+    font-size: 19px;
+}
+
+.ai-recommended-badge {
+    padding: 9px 14px;
+    border: 1px solid #a6df26;
+    border-radius: 25px;
+    color: #08733c;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* MESSAGE SECTIONS */
+
+.ai-message-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ai-message-section h3 {
+    margin: 0;
+    color: #003b24;
+    font-size: 17px;
+}
+
+/* MESSAGE OPTIONS */
+
+.ai-analysis-results .ai-message-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.ai-analysis-results .ai-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    min-height: 52px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #dfe8df;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ai-analysis-results .ai-option:has(input:checked) {
+    background: #f0faeb;
+    border: 1.5px solid #70ae35;
+}
+
+.ai-analysis-results .ai-option input {
+    accent-color: #087c50;
+    flex-shrink: 0;
+}
+
+/* MESSAGE PREVIEW */
+
+.ai-preview-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ai-preview-title span {
+    color: #087c50;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ai-analysis-results .ai-message-preview {
+    flex: 1;
+    min-height: 180px;
+    overflow: hidden;
+    border: 1px solid #dfe8df;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.ai-analysis-results #ai-review-message {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    padding: 18px;
+    box-sizing: border-box;
+    resize: none;
+    border: none;
+    outline: none;
+    background: #ffffff;
+    color: #25372d;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ACTION BUTTONS */
+
+.ai-analysis-results .ai-review-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e5ebe5;
+}
+
+.ai-analysis-results .ai-review-actions button {
+    flex: 1;
+    width: auto;
+    min-height: 48px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ai-analysis-results .ai-review-actions .cancel-btn {
+    background: #ffffff;
+    color: #00552e;
+    border: 2px solid #087c38;
+}
+
+.ai-analysis-results .ai-review-actions .submit-btn {
+    background: #b6ff00;
+    color: #003b24;
+    border: 2px solid #b6ff00;
+}
+
+.ai-analysis-results .ai-review-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ai-analysis-results .ai-message-options {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-analysis-results .ai-department-card {
+        flex-wrap: wrap;
+    }
+
+    .ai-analysis-results .ai-review-actions {
+        gap: 8px;
+    }
+
+    .ai-analysis-results .ai-review-actions button {
+        font-size: 12px;
+        padding: 10px 8px;
+    }
+}
+
+/* ===== COMPACT AI RESULTS LAYOUT ===== */
+
+.ai-analysis-results {
+    padding: 12px 16px;
+    gap: 8px;
+}
+
+/* Department card */
+.ai-analysis-results .ai-department-card {
+    padding: 8px 12px;
+    min-height: 48px;
+    border-radius: 10px;
+}
+
+.ai-analysis-results .ai-department-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.ai-analysis-results .ai-department-card .ai-recommended {
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+/* Choose a message heading */
+.ai-analysis-results h2,
+.ai-analysis-results h3 {
+    font-size: 15px;
+    margin: 7px 0;
+}
+
+/* Message selection options */
+.ai-analysis-results .message-option {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.ai-analysis-results .message-option label {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+/* Message preview heading */
+.ai-analysis-results .message-preview-header {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+/* Message content */
+.ai-analysis-results .message-preview {
+    min-height: 125px;
+    max-height: 160px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-y: auto;
+}
+
+/* Bottom buttons */
+.ai-analysis-results button {
+    min-height: 34px;
+    padding: 7px 13px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+/* Reduce section spacing */
+.ai-analysis-results > * {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+/* COMPACT AI ASSISTANT HEADER */
+.ai-assistant-header {
+    padding: 10px 18px !important;
+    min-height: 85px !important;
+    gap: 10px !important;
+}
+
+.ai-assistant-header h2 {
+    font-size: 19px !important;
+    margin: 0;
+}
+
+.ai-assistant-header p {
+    font-size: 12px !important;
+    margin: 3px 0 0;
+}
+
+.ai-assistant-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 18px !important;
+}
+
+
+/* SMALLER DEPARTMENT CARD */
+.ai-department-card {
+    padding: 9px 14px !important;
+    margin: 10px 0 14px !important;
+    min-height: 55px !important;
+    gap: 10px !important;
+}
+
+.ai-department-card h3 {
+    font-size: 16px !important;
+    margin: 0;
+}
+
+.ai-department-card span {
+    font-size: 11px !important;
+}
+
+
+/* SMALLER MESSAGE OPTIONS */
+.ai-message-options {
+    display: flex;
+    gap: 10px !important;
+    margin: 8px 0 12px !important;
+}
+
+.ai-option {
+    padding: 8px 12px !important;
+    min-height: 38px !important;
+    font-size: 12px !important;
+    border-radius: 9px !important;
+}
+
+.ai-option label {
+    font-size: 12px !important;
+}
+
+
+/* MESSAGE PREVIEW - KEEP THIS LARGE */
+.ai-message-preview {
+    margin-top: 8px !important;
+}
+
+#ai-review-message {
+    min-height: 150px !important;
+    max-height: 190px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    padding: 12px !important;
+}
+
+
+/* SMALLER BOTTOM BUTTONS */
+.ai-review-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px !important;
+    margin-top: 12px !important;
+}
+
+#edit-original-complaint,
+#confirm-ai-complaint {
+    min-height: 36px !important;
+    padding: 8px 18px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    width: auto !important;
+}
+
+/* COMPACT AI ANALYSIS RESULTS */
+#ai-analysis-results {
+    padding: 14px 20px;
+    gap: 12px;
+}
+
+/* DEPARTMENT CARD */
+#ai-analysis-results .ai-department-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    min-height: 55px;
+    margin: 0 0 12px;
+    border-radius: 12px;
+}
+
+#ai-analysis-results .ai-department-card h3 {
+    font-size: 17px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+#ai-analysis-results .ai-recommended-badge {
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+/* MESSAGE SELECTION */
+#ai-analysis-results .ai-message-section {
+    margin: 8px 0;
+}
+
+#ai-analysis-results .ai-message-options {
+    display: flex;
+    gap: 10px;
+}
+
+#ai-analysis-results .ai-option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    min-height: 38px;
+    font-size: 12px;
+    border-radius: 9px;
+}
+
+#ai-analysis-results .ai-option input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+}
+
+/* MESSAGE PREVIEW */
+#ai-analysis-results .ai-preview-title {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+#ai-analysis-results .ai-message-preview {
+    margin-top: 5px;
+}
+
+#ai-analysis-results #ai-review-message {
+    width: 100%;
+    min-height: 125px;
+    max-height: 150px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    box-sizing: border-box;
+    border-radius: 10px;
+}
+
+/* ACTION BUTTONS */
+#ai-analysis-results .ai-review-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+#ai-analysis-results .ai-review-actions button {
+    width: auto;
+    min-width: 130px;
+    padding: 9px 16px;
+    min-height: 36px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+
+/* =================================
+   SIMPLE AI COMPLAINT REVIEW CARD
+================================= */
+
+.ai-analysis-results {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    background: #f7f9f7;
+}
+
+.review-card {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e1e8e2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.review-header h3 {
+    margin: 0;
+    color: #003b24;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.review-status {
+    padding: 5px 10px;
+    background: #eff8eb;
+    color: #087c49;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* DEPARTMENT CARD */
+
+.ai-analysis-results .ai-department-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 17px;
+    background: #f3f9f0;
+    border: 1px solid #dcebd4;
+    border-radius: 9px;
+}
+
+.department-label {
+    display: block;
+    margin-bottom: 3px;
+    color: #718078;
+    font-size: 11px;
+}
+
+.ai-analysis-results #ai-recommended-department {
+    margin: 0;
+    color: #003b24;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ai-recommended-badge {
+    padding: 5px 9px;
+    border: 1px solid #b6e34a;
+    border-radius: 20px;
+    color: #397c23;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* MESSAGE SECTIONS */
+
+.ai-analysis-results .ai-message-section {
+    margin-bottom: 15px;
+}
+
+.ai-analysis-results .ai-message-section h4 {
+    margin: 0 0 9px;
+    color: #003b24;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* MESSAGE OPTIONS */
+
+.ai-analysis-results .ai-message-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.ai-analysis-results .ai-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 11px;
+    border: 1px solid #dce3dd;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #34443b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.ai-analysis-results .ai-option.selected,
+.ai-analysis-results .ai-option:has(input:checked) {
+    background: #f2f9ed;
+    border-color: #80b83d;
+}
+
+.ai-analysis-results .ai-option input {
+    accent-color: #087c49;
+    margin: 0;
+}
+
+/* MESSAGE PREVIEW */
+
+.ai-analysis-results .ai-preview-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.ai-analysis-results .ai-preview-title h4 {
+    margin: 0;
+    color: #003b24;
+    font-size: 14px;
+}
+
+.ai-edit-message {
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    color: #087c49;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-analysis-results .ai-message-preview {
+    width: 100%;
+}
+
+.ai-analysis-results #ai-review-message {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    max-height: 190px;
+    padding: 12px;
+    border: 1px solid #dce3dd;
+    border-radius: 9px;
+    background: #fafcf9;
+    color: #34443b;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+/* ACTION BUTTONS */
+
+.ai-analysis-results .ai-review-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 14px;
+    margin-top: 12px;
+    border-top: 1px solid #edf0ed;
+}
+
+.ai-analysis-results .ai-review-actions button {
+    min-height: 36px;
+    padding: 8px 15px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-analysis-results .ai-review-actions .cancel-btn {
+    background: #ffffff;
+    color: #087c49;
+    border: 1px solid #087c49;
+}
+
+.ai-analysis-results .ai-review-actions .submit-btn {
+    background: #b6ff00;
+    color: #003b24;
+    border: 1px solid #b6ff00;
+}
+
+.ai-analysis-results .ai-review-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ai-analysis-results {
+        padding: 7px;
+    }
+
+    .review-card {
+        padding: 14px;
+    }
+
+    .review-header h3 {
+        font-size: 16px;
+    }
+
+    .ai-analysis-results .ai-department-card {
+        padding: 10px;
+    }
+
+    .ai-analysis-results .ai-message-options {
+        gap: 6px;
+    }
+
+    .ai-analysis-results .ai-option {
+        padding: 7px;
+        font-size: 11px;
+    }
+
+    .ai-analysis-results .ai-review-actions {
+        gap: 7px;
+    }
+
+    .ai-analysis-results .ai-review-actions button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+
+.student-priority-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #f0f8f0;
+    border-radius: 9px;
+    color: #718078;
+    font-size: 13px;
+}
+
+.student-priority-box strong {
+    color: #003b24;
+    font-size: 15px;
+}
+
+/* Clean white AI review form */
+.ai-analysis-results {
+    background: #ffffff !important;
+}
+
+/* Remove grey background from the content sections */
+.ai-analysis-results .ai-message-section,
+.ai-analysis-results .ai-message-preview {
+    background: #ffffff !important;
+}
+
+/* Centre the action buttons */
+.ai-review-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Make both buttons lime green */
+.ai-review-actions .cancel-btn,
+.ai-review-actions .submit-btn {
+    background: #b6ff00 !important;
+    color: #003b24 !important;
+    border: none !important;
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 100px;
+    cursor: pointer;
+}
+
+/* Hover effect */
+.ai-review-actions .cancel-btn:hover,
+.ai-review-actions .submit-btn:hover {
+    background: #a4e600 !important;
+}
+
+
+/* AI review form — white background */
+#ai-analysis-results {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+}
+
+/* Centre both buttons */
+#ai-analysis-results .ai-review-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 20px auto 0 !important;
+}
+
+/* Lime green buttons */
+#ai-analysis-results .ai-review-actions button,
+#ai-analysis-results button.cancel-btn,
+#ai-analysis-results button.submit-btn {
+    background: #b6ff00 !important;
+    background-color: #b6ff00 !important;
+    color: #003b24 !important;
+    border: 1px solid #b6ff00 !important;
+    border-radius: 9px !important;
+    padding: 9px 22px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    min-width: 90px !important;
+    width: auto !important;
+    height: auto !important;
+    box-shadow: none !important;
+}
+
+/* Disabled submit button */
+#ai-analysis-results button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Keep the AI review form white */
+#ai-analysis-results {
+    background: #ffffff !important;
+    padding: 20px;
+}
+
+/* Center the action buttons */
+.ai-review-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 18px auto 0;
+}
+
+/* Make both buttons lime green */
+.ai-review-actions .cancel-btn,
+.ai-review-actions .submit-btn {
+    background: #b6ff00 !important;
+    color: #003b24 !important;
+    border: none !important;
+    border-radius: 8px;
+    padding: 10px 24px !important;
+    min-height: 42px;
+    width: auto !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+/* Hover effect */
+.ai-review-actions .cancel-btn:hover,
+.ai-review-actions .submit-btn:hover {
+    background: #a4e600 !important;
+}
+
+/* Disabled submit button */
+.ai-review-actions .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* AI review action buttons */
+.ai-review-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 18px auto 0;
+}
+
+/* Both buttons */
+.ai-review-actions button {
+    background: #b6ff00 !important;
+    color: #003b24 !important;
+    border: none !important;
+    border-radius: 8px;
+    padding: 10px 24px !important;
+    min-height: 40px;
+    font-size: 14px !important;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+/* Hover */
+.ai-review-actions button:hover {
+    background: #a4e600 !important;
 }

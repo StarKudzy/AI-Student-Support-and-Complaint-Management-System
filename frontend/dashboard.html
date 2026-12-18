@@ -43,12 +43,7 @@
                 Submit Complaint
             </a>
 
-            <a href="notifications.html">
-                <span class="nav-icon">♧</span>
-                Notifications
-
-                <span class="notification-count">2</span>
-            </a>
+            
 
         </nav>
 
@@ -109,18 +104,44 @@
 
     <div class="topbar-right">
 
-        <div class="student-account">
+    <div class="student-account">
 
-    <div class="student-avatar" id="student-avatar">ST</div>
+        <div class="student-avatar" id="student-avatar">ST</div>
 
-    <div class="student-information">
-        <strong id="student-name">Loading...</strong>
-        <span id="student-role">Student</span>
+        <div class="student-information">
+            <strong id="student-name">Loading...</strong>
+            <span id="student-role">Student</span>
+        </div>
+
+    </div>
+
+    <!-- ADMIN AND STAFF MENU -->
+    <div class="account-menu">
+
+        <button
+            type="button"
+            class="menu-toggle"
+            id="account-menu-toggle"
+            aria-label="Open account menu"
+            aria-expanded="false">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <div class="account-dropdown" id="account-dropdown">
+
+            <a href="admin/login.html">Admin Login</a>
+
+    <a href="staff/login.html">Staff Login</a>
+
+        </div>
+
     </div>
 
 </div>
-
-    </div>
 
 </header>
 
@@ -260,29 +281,32 @@
 
             </div>
 
-
             <!-- AI SUPPORT INSIGHTS -->
-            <aside class="ai-insights">
+<aside class="ai-insights" id="ai-insights">
 
-                <h2>AI Support Insights ✨</h2>
+    <h2>AI Support Insights ✨</h2>
 
-                <p>
-                    Student Finance needs your payment
-                    confirmation to continue processing
-                    complaint <strong>GIS-1045</strong>.
-                </p>
+    <span class="insight-status" id="insight-status">
+        Checking complaints...
+    </span>
 
-                <button
-                    type="button"
-                    id="view-action-btn">
+    <p id="insight-message">
+        Loading your latest complaint information.
+    </p>
 
-                    View Complaint →
+    <button
+        type="button"
+        id="view-action-btn"
+        hidden>
+        View Complaint →
+    </button>
 
-                </button>
+    <small id="insight-reference"></small>
 
-                <small>Demo AI summary</small>
+</aside>
 
-            </aside>
+
+           
 
         </section>
 

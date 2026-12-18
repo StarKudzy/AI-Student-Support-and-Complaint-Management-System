@@ -2,14 +2,7 @@
 
 const staffSocket = io();
 
-// ====================================
-// DEMONSTRATION CONFIGURATION
-// ====================================
 
-// Frontend demonstration only:
-// No authentication or real cross-user message delivery.
-
-const DEMO_KEY = "gisma_staff_demo_state_v1";
 // Complaints loaded from the backend
 let complaintsData = [];
 
@@ -25,138 +18,20 @@ const statusLabel = {
 };
 
 
-// ====================================
-// SAMPLE COMPLAINT DATA
-// ====================================
-
-const seed = [
-    {
-        id: "GIS-1045",
-        subject: "Tuition Payment Issue",
-        department: "Student Finance",
-        status: "action",
-        date: "24 Nov 2026",
-        description: "Hello, my tuition payment is still showing as unpaid. Could you please check?"
-    },
-    {
-        id: "GIS-1044",
-        subject: "Student Portal Login",
-        department: "IT Support",
-        status: "progress",
-        date: "23 Nov 2026",
-        description: "I cannot access my student portal."
-    },
-    {
-        id: "GIS-1043",
-        subject: "Enrollment Documents",
-        department: "Registry",
-        status: "resolved",
-        date: "21 Nov 2026",
-        description: "I would like to verify my enrollment documents."
-    },
-    {
-        id: "GIS-1042",
-        subject: "Examination Results",
-        department: "Examinations",
-        status: "resolved",
-        date: "20 Nov 2026",
-        description: "I have an enquiry regarding my examination results."
-    }
-];
-
-
-// ====================================
-// SAMPLE CONVERSATIONS
-// ====================================
-
-const demoMessages = {
-
-    "GIS-1045": [
-        {
-            sender: "student",
-            message: "Hello, my tuition payment is still showing as unpaid. Could you please check?",
-            time: "20 Nov 2026, 14:12"
-        },
-        {
-            sender: "department",
-            message: "Hello Sarah. Please upload your bank confirmation so we can verify your payment.",
-            time: "24 Nov 2026, 09:40"
-        }
-    ],
-
-    "GIS-1044": [
-        {
-            sender: "student",
-            message: "I cannot access my student portal.",
-            time: "23 Nov 2026, 08:45"
-        },
-        {
-            sender: "department",
-            message: "We are investigating your login issue. Have you tried resetting your password?",
-            time: "23 Nov 2026, 11:20"
-        }
-    ]
-
-};
-
-
-// ====================================
-// LOCAL STORAGE FUNCTIONS
-// ====================================
-
-function readArray(key) {
-
-    try {
-
-        const value = JSON.parse(
-            localStorage.getItem(key) || "[]"
-        );
-
-        return Array.isArray(value) ? value : [];
-
-    } catch {
-
-        return [];
-
-    }
-
-}
-
-
-function readState() {
-
-    try {
-
-        const value = JSON.parse(
-            localStorage.getItem(DEMO_KEY) || "{}"
-        );
-
-        return value &&
-            typeof value === "object" &&
-            !Array.isArray(value)
-            ? value
-            : {};
-
-    } catch {
-
-        return {};
-
-    }
-
-}
 
 
 // ====================================
 // APPLICATION STATE
 // ====================================
 
-let state = readState();
 
 let department = "";
 
 let view = "overview";
 
 let currentId = null;
+
+let messageRenderVersion = 0;
 
 
 // ====================================
@@ -213,15 +88,15 @@ function deptComplaints() {
 // ====================================
 // CHANGE DASHBOARD VIEW
 // ====================================
-
 function setView(next) {
 
     view = next;
-
     currentId = null;
 
-    $("list-view").hidden = false;
+    $("topbar-title").textContent = "Department Workspace";
+    $("topbar-meta").textContent = "";
 
+    $("list-view").hidden = false;
     $("ticket-view").hidden = true;
 
     // Update active sidebar navigation
@@ -237,11 +112,8 @@ function setView(next) {
     const titles = {
 
         overview: "Department Dashboard",
-
         assigned: "Assigned Complaints",
-
         waiting: "Awaiting Student Response",
-
         resolved: "Resolved Complaints"
 
     };
@@ -262,7 +134,6 @@ function setView(next) {
     document.querySelector(".sidebar").classList.remove("open");
 
 }
-
 
 // ====================================
 // RENDER DASHBOARD
@@ -422,47 +293,18 @@ function render() {
 }
 
 
-// ====================================
-// GET COMPLAINT MESSAGES
-// ====================================
-
-function getMessages(complaint) {
-
-    const baseMessages =
-        demoMessages[complaint.id] || [
-            {
-                sender: "student",
-                message:
-                    complaint.description ||
-                    "Complaint submitted for review.",
-                time: complaint.date || ""
-            }
-        ];
-
-    return [
-        ...baseMessages,
-        ...(state.messages?.[complaint.id] || [])
-    ];
-
-}
-
-
-// ====================================
-// DISPLAY CONVERSATION MESSAGES
-// ====================================
 
 // ====================================
 // LOAD CONVERSATION MESSAGES
 // ====================================
 
 async function renderMessages(complaint) {
+    if (!complaint) return;
 
     const container = $("messages");
-
-    container.replaceChildren();
+    const renderVersion = ++messageRenderVersion;
 
     try {
-
         const response = await fetch(
             `/api/staff/complaints/${encodeURIComponent(complaint.id)}/messages`,
             {
@@ -476,64 +318,59 @@ async function renderMessages(complaint) {
             throw new Error(result.message || "Could not load messages.");
         }
 
-        const messages = result.messages || [];
-
-        if (messages.length === 0) {
-
-            const emptyMessage = document.createElement("p");
-
-            emptyMessage.textContent = "No messages yet.";
-
-            container.append(emptyMessage);
-
+        // Ignore outdated requests
+        if (
+            renderVersion !== messageRenderVersion ||
+            currentId !== complaint.id
+        ) {
             return;
         }
 
-        for (const message of messages) {
+        const messages = result.messages || [];
 
+        // Clear only when the latest request has completed
+        container.replaceChildren();
+
+        if (messages.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.textContent = "No messages yet.";
+            container.append(emptyMessage);
+            return;
+        }
+
+        messages.forEach(message => {
             const wrapper = document.createElement("div");
 
             wrapper.className =
                 "bubble-wrap " +
-                (
-                    message.sender === "department"
-                        ? "department"
-                        : "student"
-                );
+                (message.sender === "department"
+                    ? "department"
+                    : "student");
 
             const bubble = document.createElement("div");
-
             bubble.className = "bubble";
-
             bubble.textContent = message.message;
 
             const timestamp = document.createElement("span");
-
             timestamp.className = "time";
 
-            timestamp.textContent =
-                message.name
-                    ? `${message.name} • ${message.time || ""}`
-                    : message.time || "";
+            timestamp.textContent = message.name
+                ? `${message.name} • ${message.time || ""}`
+                : message.time || "";
 
             wrapper.append(bubble, timestamp);
-
             container.append(wrapper);
-
-        }
+        });
 
         container.scrollTop = container.scrollHeight;
 
     } catch (error) {
+        if (renderVersion !== messageRenderVersion) return;
 
         console.error("Message loading failed:", error);
-
         container.textContent = "Unable to load this conversation.";
-
     }
-
 }
-
 // ====================================
 // REAL-TIME CHAT
 // ====================================
@@ -556,13 +393,15 @@ staffSocket.on("chat-error", (data) => {
 
 
 // ====================================
-// OPEN COMPLAINT CONVERSATION
+// OPEN COMPLAINT
 // ====================================
+
+
 
 function openTicket(id) {
 
     const complaint = allComplaints().find(
-        (item) => item.id === id
+        item => item.id === id
     );
 
     // Only show complaints assigned to this department
@@ -573,76 +412,89 @@ function openTicket(id) {
     currentId = id;
 
     $("list-view").hidden = true;
-
     $("ticket-view").hidden = false;
 
+    // ====================================
+    // COMPLAINT HEADER
+    // ====================================
 
-    // Complaint information
-    $("ticket-id").textContent = complaint.id;
+    $("topbar-title").textContent = complaint.subject;
 
-    $("ticket-subject").textContent = complaint.subject;
+    $("topbar-meta").textContent =
+        `${complaint.id} • ${complaint.date || "Date unavailable"}`;
 
-    $("ticket-meta").textContent =
-        `${complaint.department} • ${complaint.date || "Date unavailable"}`;
+    // ====================================
+    // AI COMPLAINT ANALYSIS
+    // ====================================
 
+    const analysis = complaint.aiAnalysis || {};
 
-    // Update status badge
-    $("ticket-status").replaceWith(
-        badge(complaint.status)
-    );
+    console.log("COMPLAINT:", complaint);
+    console.log("AI ANALYSIS:", analysis);
 
-    document.querySelector(
-        ".ticket-heading .badge"
-    ).id = "ticket-status";
+    // Priority
+    $("ai-priority").textContent =
+        complaint.priority ||
+        analysis.priority ||
+        "Not available";
 
+    // AI-generated summary
+    $("ai-summary").textContent =
+        analysis.complaintSummary ||
+        "No AI summary available.";
 
-    // Complaint description
-    $("ticket-description").textContent =
-        complaint.description || "No description available.";
+    // Recommended actions
+    const actionsElement = $("ai-actions");
 
+    actionsElement.replaceChildren();
 
-    // Status selector
+    const actions = analysis.recommendedActions || [];
+
+    if (Array.isArray(actions) && actions.length > 0) {
+
+        actions.forEach(action => {
+
+            const li = document.createElement("li");
+
+            li.textContent =
+                typeof action === "string"
+                    ? action
+                    : action.description || action.action || "";
+
+            actionsElement.appendChild(li);
+
+        });
+
+    } else {
+
+        const li = document.createElement("li");
+
+        li.textContent = "No recommendations available.";
+
+        actionsElement.appendChild(li);
+
+    }
+
+    // ====================================
+    // STATUS
+    // ====================================
+
     $("status-select").value =
         statusLabel[complaint.status]
             ? complaint.status
             : "submitted";
 
-
     // Reset notice and reply field
     $("notice").textContent = "";
-
     $("reply-text").value = "";
 
-   staffSocket.emit("join-complaint", complaint.id);
-   renderMessages(complaint);
+    // ====================================
+    // CONVERSATION
+    // ====================================
 
-}
+    staffSocket.emit("join-complaint", complaint.id);
 
-
-// ====================================
-// SAVE DEMONSTRATION STATE
-// ====================================
-
-function persist() {
-
-    try {
-
-        localStorage.setItem(
-            DEMO_KEY,
-            JSON.stringify(state)
-        );
-
-        return true;
-
-    } catch {
-
-        $("notice").textContent =
-            "Could not save. Check local browser storage.";
-
-        return false;
-
-    }
-
+    renderMessages(complaint);
 }
 
 
@@ -668,15 +520,7 @@ document.querySelectorAll(".nav").forEach((nav) => {
 $("search").addEventListener("input", render);
 
 
-// ====================================
-// RETURN TO COMPLAINT LIST
-// ====================================
 
-$("back").addEventListener("click", () => {
-
-    setView(view);
-
-});
 
 
 // ====================================
@@ -824,12 +668,6 @@ $("menu-toggle").addEventListener("click", () => {
 });
 
 
-// ====================================
-// INITIALIZE DASHBOARD
-// ====================================
-
-// The department is fixed to Student Finance for this demo.
-// Later, it will come from the authenticated staff account.
 
 // ====================================
 // INITIALIZE AUTHENTICATED STAFF
@@ -889,3 +727,33 @@ async function initializeStaffDashboard() {
 }
 
 initializeStaffDashboard();
+
+// ====================================
+// STAFF LOGOUT
+// ====================================
+
+const staffLogoutButton = document.getElementById("staff-logout");
+
+if (staffLogoutButton) {
+    staffLogoutButton.addEventListener("click", async () => {
+        staffLogoutButton.disabled = true;
+
+        try {
+            const response = await fetch("/api/staff/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Logout failed.");
+            }
+
+            window.location.replace("/staff/login.html");
+
+        } catch (error) {
+            console.error("Staff logout error:", error);
+            alert("Unable to log out. Please try again.");
+            staffLogoutButton.disabled = false;
+        }
+    });
+}

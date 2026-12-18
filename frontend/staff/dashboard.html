@@ -5,9 +5,37 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Department Staff | GISMA Support</title>
+    
 
     <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .topbar-title-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .topbar-title-group h2 {
+            margin: 0;
+            color: #00452f;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .topbar-title-group small {
+            color: #75847b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .topbar-title-group small:empty {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -87,13 +115,10 @@
                     ☰
                 </button>
 
-                <!-- WORKSPACE LABEL -->
-                <div class="topbar-label">
-
-                    Department Workspace
-
-                    <span class="demo-tag">DEMO</span>
-
+                <!-- WORKSPACE / ACTIVE COMPLAINT TITLE -->
+                <div class="topbar-title-group">
+                    <h2 id="topbar-title">Department Workspace</h2>
+                    <small id="topbar-meta"></small>
                 </div>
 
                 <!-- STAFF ACCOUNT -->
@@ -128,18 +153,13 @@
 
                         <div>
 
-                            <p class="eyebrow">
-                                GISMA STUDENT SUPPORT
-                            </p>
+                            
 
                             <h1 id="page-title">
                                 Department Dashboard
                             </h1>
 
-                            <p class="muted">
-                                Review complaints, reply to students,
-                                and keep cases moving.
-                            </p>
+                           
 
                         </div>
 
@@ -235,37 +255,6 @@
                 ==================================== -->
                 <section id="ticket-view" hidden>
 
-                    <!-- BACK BUTTON -->
-                    <button class="back" id="back">
-                        ← Back to complaints
-                    </button>
-
-
-                    <!-- COMPLAINT HEADER -->
-                    <div class="ticket-heading">
-
-                        <div>
-
-                            <p
-                                class="eyebrow"
-                                id="ticket-id"
-                            ></p>
-
-                            <h1 id="ticket-subject"></h1>
-
-                            <p
-                                class="muted"
-                                id="ticket-meta"
-                            ></p>
-
-                        </div>
-
-                        <span
-                            class="badge"
-                            id="ticket-status"
-                        ></span>
-
-                    </div>
 
 
                     <!-- ====================================
@@ -287,9 +276,7 @@
                                         Student conversation
                                     </strong>
 
-                                    <p class="muted">
-                                        Reply to this complaint
-                                    </p>
+                                   
 
                                 </div>
 
@@ -312,7 +299,7 @@
                             >
 
                                 <label for="reply-text">
-                                    Reply to student
+                                   
                                 </label>
 
                                 <textarea
@@ -327,11 +314,7 @@
                                 <!-- REPLY ACTIONS -->
                                 <div class="reply-actions">
 
-                                    <small>
-                                        Demo replies save locally.
-                                        Student sync requires backend integration.
-                                    </small>
-
+       
                                     <button
                                         class="primary"
                                         type="submit"
@@ -349,76 +332,74 @@
                         <!-- ====================================
                              RIGHT: COMPLAINT MANAGEMENT
                         ==================================== -->
-                        <aside class="card controls">
+                        <!-- ====================================
+     COMPLAINT MANAGEMENT
+==================================== -->
+<aside class="card controls">
 
-                            <h2>Manage Complaint</h2>
+    <!-- UPDATE STATUS -->
+    <div class="status-update">
 
-                            <!-- UPDATE STATUS -->
-                            <label for="status-select">
-                                Update status
-                            </label>
+        <label for="status-select">
+           
+        </label>
 
-                            <select id="status-select">
+        <div class="status-controls">
 
-                                <option value="submitted">
-                                    Submitted
-                                </option>
+            <select id="status-select">
+                <option value="submitted">Submitted</option>
+                <option value="progress">Under Review</option>
+                <option value="action">Awaiting Student Response</option>
+                <option value="resolved">Resolved</option>
+            </select>
 
-                                <option value="progress">
-                                    Under Review
-                                </option>
+            <button
+                id="save-status"
+                class="primary"
+                type="button"
+            >
+                Update
+            </button>
 
-                                <option value="action">
-                                    Awaiting Student Response
-                                </option>
+        </div>
 
-                                <option value="resolved">
-                                    Resolved
-                                </option>
+    </div>
 
-                            </select>
+    <!-- AI ANALYSIS -->
+    <section class="ai-analysis">
 
+        <h2>AI Complaint Analysis</h2>
 
-                            <!-- SAVE STATUS -->
-                            <button
-                                id="save-status"
-                                class="primary full"
-                                type="button"
-                            >
-                                Save Status
-                            </button>
+        <div class="ai-detail">
+            <span>Priority</span>
+            <strong id="ai-priority">Not available</strong>
+        </div>
 
+        <div class="ai-section">
+            <h3>AI Summary</h3>
+            <p id="ai-summary" class="muted">
+                No summary available.
+            </p>
+        </div>
 
-                            <!-- DEMO NOTICE -->
-                            <p class="muted note">
-                                Changes to demo complaints are stored
-                                in this browser only. Production access
-                                must be enforced by the backend.
-                            </p>
+        <div class="ai-section">
+            <h3>Recommended Actions</h3>
+            <ul id="ai-actions">
+                <li>No recommendations available.</li>
+            </ul>
+        </div>
 
+    </section>
 
-                            <div class="divider"></div>
+    <!-- FEEDBACK MESSAGE -->
+    <div
+        id="notice"
+        class="notice"
+        role="status"
+        aria-live="polite"
+    ></div>
 
-
-                            <!-- COMPLAINT SUMMARY -->
-                            <h2>Complaint Summary</h2>
-
-                            <p
-                                class="muted"
-                                id="ticket-description"
-                            ></p>
-
-
-                            <!-- FEEDBACK MESSAGE -->
-                            <div
-                                id="notice"
-                                class="notice"
-                                role="status"
-                                aria-live="polite"
-                            ></div>
-
-                        </aside>
-
+</aside>
                     </div>
 
                 </section>

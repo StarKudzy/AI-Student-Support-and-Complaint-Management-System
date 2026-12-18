@@ -28,9 +28,11 @@ async function loadDashboardComplaints() {
 
         complaints = data.complaints || [];
 
-        updateStatistics();
+updateStatistics();
 
-        displayComplaints();
+displayComplaints();
+
+updateAIInsights();
 
     } catch (error) {
 
@@ -39,6 +41,106 @@ async function loadDashboardComplaints() {
     }
 
 }
+
+// ====================================
+// DYNAMIC AI SUPPORT INSIGHTS
+// ====================================
+
+function updateAIInsights() {
+
+    const insightStatus =
+        document.getElementById("insight-status");
+
+    const insightMessage =
+        document.getElementById("insight-message");
+
+    const viewActionButton =
+        document.getElementById("view-action-btn");
+
+    const insightReference =
+        document.getElementById("insight-reference");
+
+    if (!insightStatus || !insightMessage || !viewActionButton) {
+        return;
+    }
+
+    // Prioritise complaints requiring attention
+    const priorityOrder = [
+        "action",
+        "progress",
+        "submitted",
+        "resolved"
+    ];
+
+    let selectedComplaint = null;
+
+    for (const status of priorityOrder) {
+
+        selectedComplaint = complaints.find(
+            complaint => complaint.status === status
+        );
+
+        if (selectedComplaint) break;
+    }
+
+    // No complaints available
+    if (!selectedComplaint) {
+
+        insightStatus.textContent = "ALL CLEAR";
+
+        insightMessage.textContent =
+            "You haven't submitted any complaints yet. We're here if you need support.";
+
+        viewActionButton.hidden = true;
+
+        insightReference.textContent = "";
+
+        return;
+    }
+
+    const { id, subject, department, status } = selectedComplaint;
+
+    const messages = {
+
+        action: {
+            label: "ACTION REQUIRED",
+            message: `${department} needs your response regarding "${subject}". Please check your complaint for the next steps.`
+        },
+
+        progress: {
+            label: "IN PROGRESS",
+            message: `Your complaint "${subject}" is currently being reviewed by ${department}.`
+        },
+
+        submitted: {
+            label: "SUBMITTED",
+            message: `Your complaint "${subject}" has been received and is awaiting review by ${department}.`
+        },
+
+        resolved: {
+            label: "RESOLVED",
+            message: `Your complaint "${subject}" has been marked as resolved.`
+        }
+
+    };
+
+    const insight = messages[status] || messages.submitted;
+
+    insightStatus.textContent = insight.label;
+
+    insightMessage.textContent = insight.message;
+
+    insightReference.textContent = `Reference: ${id}`;
+
+    // Open the actual complaint
+    viewActionButton.hidden = false;
+
+    viewActionButton.onclick = () => {
+        openComplaint(id);
+    };
+
+}
+
 // ====================================
 // SELECT ELEMENTS
 // ====================================
@@ -90,6 +192,10 @@ searchToggle?.addEventListener("click", () => {
 // UPDATE STATISTICS
 // ====================================
 
+// ====================================
+// UPDATE STATISTICS
+// ====================================
+
 function updateStatistics() {
 
     const total = complaints.length;
@@ -106,18 +212,13 @@ function updateStatistics() {
         complaint => complaint.status === "action"
     ).length;
 
+    document.getElementById("total-count").textContent = total;
 
-    document.getElementById("total-count").textContent =
-        total;
+    document.getElementById("progress-count").textContent = progress;
 
-    document.getElementById("progress-count").textContent =
-        progress;
+    document.getElementById("resolved-count").textContent = resolved;
 
-    document.getElementById("resolved-count").textContent =
-        resolved;
-
-    document.getElementById("action-count").textContent =
-        action;
+    document.getElementById("action-count").textContent = action;
 
 }
 
@@ -133,105 +234,102 @@ function displayComplaints() {
 
     complaintsBody.innerHTML = "";
 
+    const statusLabels = {
+        submitted: "Submitted",
+        action: "Action Required",
+        progress: "In Progress",
+        resolved: "Resolved"
+    };
 
-    // Filter complaints
-    const filteredComplaints = complaints.filter((complaint) => {
+    const filteredComplaints = complaints.filter(complaint => {
+
+        const status = String(complaint.status || "submitted")
+            .toLowerCase();
 
         const matchesStatus =
             currentFilter === "all" ||
-            complaint.status === currentFilter;
+            status === currentFilter;
 
         const matchesSearch =
-            complaint.id.toLowerCase().includes(searchText) ||
-            complaint.subject.toLowerCase().includes(searchText) ||
-            complaint.department.toLowerCase().includes(searchText);
+            String(complaint.id || "").toLowerCase().includes(searchText) ||
+            String(complaint.subject || "").toLowerCase().includes(searchText) ||
+            String(complaint.department || "").toLowerCase().includes(searchText);
 
         return matchesStatus && matchesSearch;
 
     });
 
+    noComplaints.hidden = filteredComplaints.length > 0;
 
-    // Show or hide empty message
-    noComplaints.hidden =
-        filteredComplaints.length > 0;
-
-
-    // Display matching complaints
-    filteredComplaints.forEach((complaint) => {
+    filteredComplaints.forEach(complaint => {
 
         const row = document.createElement("tr");
 
+        const status = String(complaint.status || "submitted")
+            .toLowerCase();
 
-        // Status label
-        let statusText = "";
+        const statusText = statusLabels[status] || "Submitted";
 
-        if (complaint.status === "action") {
+    
 
-            statusText = "Action Required";
+        const cells = [
+    complaint.id,
+    complaint.subject,
+    complaint.department
+];
 
-        } else if (complaint.status === "progress") {
+cells.forEach((value, index) => {
 
-            statusText = "In Progress";
+    const cell = document.createElement("td");
+    cell.textContent = value || "";
 
-        } else {
+    if (index === 0) {
+        cell.className = "complaint-id";
+    }
 
-            statusText = "Resolved";
+    row.appendChild(cell);
 
-        }
+});
 
+// Status column
+const statusCell = document.createElement("td");
+const badge = document.createElement("span");
 
-        row.innerHTML = `
+badge.className = "status " + status;
+badge.textContent = statusText;
 
-            <td class="complaint-id">
-                ${complaint.id}
-            </td>
+statusCell.appendChild(badge);
+row.appendChild(statusCell);
 
-            <td>
-                ${complaint.subject}
-            </td>
+// Date column
+const dateCell = document.createElement("td");
+dateCell.textContent = complaint.date || "";
+row.appendChild(dateCell);
 
-            <td>
-                ${complaint.department}
-            </td>
+        const actionCell = document.createElement("td");
 
-            <td>
-                <span class="status ${complaint.status}">
-                    ${statusText}
-                </span>
-            </td>
+        const viewButton = document.createElement("button");
 
-            <td>
-                ${complaint.date}
-            </td>
+        viewButton.type = "button";
+        viewButton.className = "view-btn";
+        viewButton.textContent = "→";
 
-            <td>
-                <button
-                    type="button"
-                    class="view-btn"
-                    aria-label="View complaint ${complaint.id}">
-                    →
-                </button>
-            </td>
+        viewButton.setAttribute(
+            "aria-label",
+            `View complaint ${complaint.id}`
+        );
 
-        `;
+        viewButton.addEventListener("click", () => {
+            openComplaint(complaint.id);
+        });
 
+        actionCell.appendChild(viewButton);
+        row.appendChild(actionCell);
 
-        // Clicking View opens the complaint
-        row.querySelector(".view-btn")
-            .addEventListener("click", () => {
-
-                openComplaint(complaint.id);
-
-            });
-
-
-        // Clicking anywhere on the row
-        row.addEventListener("click", (event) => {
+        row.addEventListener("click", event => {
 
             if (!event.target.closest(".view-btn")) {
-
                 openComplaint(complaint.id);
-
             }
 
         });
@@ -311,7 +409,6 @@ function openComplaint(complaintId) {
         encodeURIComponent(complaintId);
 
 }
-
 
 // ====================================
 // AI SUPPORT INSIGHTS
@@ -434,3 +531,26 @@ document.getElementById("logout-link")
 // ====================================
 
 loadStudentAccount();
+
+// ADMIN AND STAFF DROPDOWN MENU
+
+const accountMenuToggle = document.getElementById("account-menu-toggle");
+const accountDropdown = document.getElementById("account-dropdown");
+
+if (accountMenuToggle && accountDropdown) {
+
+    accountMenuToggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = accountDropdown.classList.toggle("show");
+
+        accountMenuToggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest(".account-menu")) {
+            accountDropdown.classList.remove("show");
+            accountMenuToggle.setAttribute("aria-expanded", "false");
+        }
+    });
+}

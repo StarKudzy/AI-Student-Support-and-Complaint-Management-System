@@ -30,10 +30,33 @@
 
             <!--aunthentication-->
 
-            <div class="nav-buttons">
-                <button class="login-btn">Login</button>
-                <button class = "register-btn">Student Registration</button>
-            </div>
+           <div class="nav-buttons">
+    <button class="login-btn">Login</button>
+    <button class="register-btn">Student Registration</button>
+
+    <!-- ADMIN / STAFF MENU -->
+    <div class="role-menu">
+
+        <button
+            type="button"
+            class="role-menu-toggle"
+            id="role-menu-toggle"
+            aria-label="Open staff and admin menu"
+            aria-expanded="false">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <div class="role-dropdown" id="role-dropdown">
+            <a href="/admin/login.html">Admin Login</a>
+            <a href="/staff/login.html">Staff Login</a>
+        </div>
+
+    </div>
+</div>
 
         </nav>
     </header>

@@ -235,6 +235,7 @@ async function openComplaint(complaintId, updateUrl = true) {
     document.querySelector(".complaints-workspace").hidden = true;
 
     document.getElementById("complaint-details").hidden = false;
+    document.getElementById("active-complaint-heading").hidden = false;
 
     const mobilePanel =
         document.getElementById("complaint-info-panel");
@@ -635,6 +636,8 @@ function showComplaintsList() {
 
     document.querySelector(".complaints-workspace").hidden = false;
 
+    document.getElementById("active-complaint-heading").hidden = true;
+
     const url = new URL(window.location.href);
 
     url.searchParams.delete("id");
@@ -692,96 +695,81 @@ submitForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    if (!submitForm.reportValidity()) {
-        return;
-    }
+    if (!submitForm.reportValidity()) return;
 
-    const subject =
-        document.getElementById("complaint-subject").value.trim();
+    const subject = document.getElementById("complaint-subject").value.trim();
+    const description = document.getElementById("complaint-description").value.trim();
 
-    const description =
-        document.getElementById("complaint-description").value.trim();
+    const submitButton = submitForm.querySelector('button[type="submit"]');
 
-    const submitButton =
-        submitForm.querySelector('button[type="submit"]');
+    const analysisResults = document.getElementById("ai-analysis-results");
+    const confirmButton = document.getElementById("confirm-ai-complaint");
 
-    const confirmButton =
-        document.getElementById("confirm-ai-complaint");
-
-    const departmentElement =
-        document.getElementById("ai-recommended-department");
-
-    const messageField =
-        document.getElementById("ai-review-message");
-
-    submitButton.disabled = true;
-    submitButton.textContent = "✨ Analysing complaint...";
-
-    confirmButton.disabled = true;
+submitButton.disabled = true;
+submitButton.innerHTML = `
+    <span class="ai-loading-spinner"></span>
+    Analysing complaint...
+`;
 
     try {
 
-        const data = await apiRequest(
-            `${API_BASE}/analyze`,
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    subject,
-                    description
-                })
-            }
-        );
+        analysisResults.hidden = true;
+
+        const data = await apiRequest(`${API_BASE}/analyze`, {
+            method: "POST",
+            body: JSON.stringify({ subject, description })
+        });
 
         currentAIAnalysis = data.analysis;
-
         originalComplaintDescription = description;
 
         recommendedComplaintMessage =
             data.analysis.recommendedMessage || description;
 
-        // Display recommended department
-        departmentElement.textContent =
+        document.getElementById("ai-recommended-department").textContent =
             data.analysis.department || "Administrator review required";
 
-        // Display suggested message
-        messageField.value = recommendedComplaintMessage;
+        document.getElementById("ai-review-message").value =
+            recommendedComplaintMessage;
 
-        // Select AI suggested message by default
-        document.querySelector(
-            'input[name="message-choice"][value="improved"]'
-        ).checked = true;
+       const suggestedOption = document.querySelector(
+    'input[name="message-choice"][value="improved"]'
+);
 
-        // Keep both form and assistant visible
-        submitForm.hidden = false;
+if (suggestedOption) {
+    suggestedOption.checked = true;
+}
 
-        document.getElementById(
-            "ai-complaint-review"
-        ).hidden = false;
-
-        // Allow submission, including complaints requiring
-        // administrator review, subject to backend support.
         confirmButton.disabled = false;
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+        if (
+            data.analysis.needsHumanReview ||
+            !data.analysis.department
+        ) {
+            document.getElementById("ai-recommended-department").textContent =
+                "Administrator review required";
+        }
+
+        // Show AI results without hiding the complaint form
+        analysisResults.hidden = false;
+        document.getElementById("ai-process-preview").hidden = true;
+
+        document.querySelector(".ai-status").innerHTML =
+    "<i></i> Complaint Analysis Complete";
 
     } catch (error) {
 
         console.error("AI complaint analysis failed:", error);
-
         alert(error.message);
 
-    } finally {
+    }finally {
 
-        submitButton.disabled = false;
-        submitButton.textContent = "✨ Get AI Support →";
+    submitButton.disabled = false;
+    submitButton.innerHTML = " Get AI Support";
 
-    }
+}
 
 });
-
 
 // ====================================
 // SELECT ORIGINAL OR AI MESSAGE
@@ -816,18 +804,14 @@ document.querySelectorAll(
 document.getElementById("edit-original-complaint")
     .addEventListener("click", () => {
 
-        const descriptionField =
-            document.getElementById("complaint-description");
+        document.getElementById("ai-analysis-results").hidden = true;
 
-        descriptionField.focus();
+        document.querySelector(".ai-status").innerHTML =
+    "<i></i> Ready to assist";
 
-        descriptionField.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+        submitForm.hidden = false;
 
     });
-
 
 // ====================================
 // CONFIRM AND SUBMIT COMPLAINT

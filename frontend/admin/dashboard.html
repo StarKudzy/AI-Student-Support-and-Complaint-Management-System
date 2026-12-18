@@ -104,9 +104,7 @@
                 <!-- WORKSPACE TITLE -->
                 <div class="top-title">
 
-                    Administration Workspace
-
-                    <span class="tag">STARTER</span>
+                    Administration Dashboard
 
                 </div>
 
@@ -140,14 +138,8 @@
                 <!-- PAGE HEADING -->
                 <div class="page-heading">
 
-                    <h1 id="page-title">
-                        Administrator Dashboard
-                    </h1>
-
-                    <p>
-                        Manage university support operations
-                        from one place.
-                    </p>
+                   
+                    
 
                 </div>
 
@@ -161,57 +153,33 @@
                 >
 
                     <!-- STATISTICS CARDS -->
-                    <div class="stats">
+                   <div class="stats">
 
-                        <article>
+    <article>
+        <span>Total Complaints</span>
+        <strong id="stat-complaints">0</strong>
+        <small>All submitted complaints</small>
+    </article>
 
-                            <span>Total Demo Complaints</span>
+    <article>
+        <span>Departments</span>
+        <strong id="stat-departments">6</strong>
+        <small>Active university departments</small>
+    </article>
 
-                            <strong>4</strong>
+    <article>
+        <span>Staff Accounts</span>
+        <strong id="stat-staff">0</strong>
+        <small>Registered staff accounts</small>
+    </article>
 
-                            <small>
-                                Sample frontend data
-                            </small>
+    <article>
+        <span>Pending Actions</span>
+        <strong id="stat-pending">0</strong>
+        <small>Complaints requiring action</small>
+    </article>
 
-                        </article>
-
-                        <article>
-
-                            <span>Departments</span>
-
-                            <strong>6</strong>
-
-                            <small>
-                                Configured list
-                            </small>
-
-                        </article>
-
-                        <article>
-
-                            <span>Staff Accounts</span>
-
-                            <strong>1</strong>
-
-                            <small>
-                                Temporary backend demo account
-                            </small>
-
-                        </article>
-
-                        <article>
-
-                            <span>Pending Actions</span>
-
-                            <strong>—</strong>
-
-                            <small>
-                                Database not connected
-                            </small>
-
-                        </article>
-
-                    </div>
+</div>
 
 
                     <!-- SYSTEM SETUP -->
@@ -235,68 +203,221 @@
                 <!-- ====================================
                      STAFF MANAGEMENT
                 ==================================== -->
-                <section
-                    id="staff-view"
-                    class="view"
-                    hidden
+  <!-- ====================================
+     STAFF MANAGEMENT
+==================================== -->
+
+<!-- ====================================
+     STAFF MANAGEMENT
+==================================== -->
+
+<section id="staff-view" class="view" hidden>
+
+    <!-- STAFF ACCOUNT FORM -->
+    <div class="panel staff-management-panel">
+
+        <div class="staff-section-heading">
+            <h2>Staff Account Management</h2>
+            <p>Create or delete university staff accounts.</p>
+        </div>
+
+        <form id="staff-form">
+
+            <div class="staff-form-grid">
+
+                <div class="staff-field">
+                    <label for="staff-id">Staff ID</label>
+                    <input
+                        type="text"
+                        id="staff-id"
+                        required
+                        placeholder="e.g. STF-1002"
+                    >
+                </div>
+
+                <div class="staff-field">
+                    <label for="staff-name">Full Name</label>
+                    <input
+                        type="text"
+                        id="staff-name"
+                        required
+                        placeholder="Enter full name"
+                    >
+                </div>
+
+                <div class="staff-field">
+                    <label for="staff-password">Password</label>
+                    <input
+                        type="password"
+                        id="staff-password"
+                        required
+                        minlength="8"
+                        placeholder="Minimum 8 characters"
+                    >
+                </div>
+
+                <div class="staff-field">
+                    <label for="staff-department">Department</label>
+                    <select id="staff-department" required>
+                        <option value="">Select department</option>
+                        <option value="Student Finance">Student Finance</option>
+                        <option value="IT Support">IT Support</option>
+                        <option value="Registry">Registry</option>
+                        <option value="Examinations">Examinations</option>
+                        <option value="Student Services">Student Services</option>
+                        <option value="General Support">General Support</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="staff-form-actions">
+
+                <button type="submit" class="create-staff-btn">
+                    + Create Staff Account
+                </button>
+
+                <button
+                    type="button"
+                    id="delete-staff-btn"
+                    class="delete-staff-btn"
                 >
+                    Delete Account
+                </button>
 
-                    <div class="panel">
+            </div>
 
-                        <h2>Staff Management</h2>
+            <p id="staff-form-message" role="status"></p>
+            <p id="delete-staff-message" role="status"></p>
 
-                        <p>
-                            Staff account creation and deactivation
-                            are not yet enabled. The next backend
-                            step is to store staff accounts with
-                            hashed passwords and assign their
-                            departments.
-                        </p>
+        </form>
 
-                        <button
-                            disabled
-                            title="Database API not connected yet"
-                        >
-                            + Create Staff Account (coming next)
-                        </button>
+    </div>
 
-                    </div>
+    <!-- REGISTERED STAFF -->
+    <div class="panel staff-management-panel">
 
-                </section>
+        <div class="staff-section-heading">
+            <h2>Registered Staff</h2>
+            <p>View staff accounts registered in the system.</p>
+        </div>
 
+        <p id="staff-loading">Loading staff accounts...</p>
+        <p id="staff-error" role="alert" hidden></p>
+
+        <div class="table-container">
+
+            <table class="complaints-table">
+                <thead>
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="admin-staff-list"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
 
                 <!-- ====================================
                      DEPARTMENTS
                 ==================================== -->
-                <section
-                    id="departments-view"
-                    class="view"
-                    hidden
-                >
+              <!-- ====================================
+     DEPARTMENTS
+==================================== -->
 
-                    <div class="panel">
+<section id="departments-view" class="view" hidden>
 
-                        <h2>Departments</h2>
+    <div class="departments-header">
+        <div>
+            <h2>University Departments</h2>
+            <p>
+                Explore the departments responsible for student
+                support and university administration.
+            </p>
+        </div>
 
-                        <ul>
-                            <li>Student Finance</li>
-                            <li>IT Support</li>
-                            <li>Registry</li>
-                            <li>Examinations</li>
-                            <li>Student Services</li>
-                            <li>General Support</li>
-                        </ul>
+        <span class="department-count">6 Departments</span>
+    </div>
 
-                        <p>
-                            Departments are displayed as
-                            demonstration data until the
-                            database is connected.
-                        </p>
+    <div class="departments-grid">
 
-                    </div>
+        <!-- STUDENT FINANCE -->
+        <article class="department-card">
+            <div class="department-icon">€</div>
+            <h3>Student Finance</h3>
+            <p>
+                Handles tuition fees, payment enquiries,
+                invoices, scholarships and refunds.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
 
-                </section>
+        <!-- IT SUPPORT -->
+        <article class="department-card">
+            <div class="department-icon">⌘</div>
+            <h3>IT Support</h3>
+            <p>
+                Provides technical assistance with student
+                accounts, university systems and portal access.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
 
+        <!-- REGISTRY -->
+        <article class="department-card">
+            <div class="department-icon">▤</div>
+            <h3>Registry</h3>
+            <p>
+                Manages student registration, enrolment,
+                academic records and official documentation.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
+
+        <!-- EXAMINATIONS -->
+        <article class="department-card">
+            <div class="department-icon">✓</div>
+            <h3>Examinations</h3>
+            <p>
+                Oversees examination schedules, assessment
+                arrangements and examination results.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
+
+        <!-- STUDENT SERVICES -->
+        <article class="department-card">
+            <div class="department-icon">♧</div>
+            <h3>Student Services</h3>
+            <p>
+                Supports students with general enquiries,
+                student welfare and university services.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
+
+        <!-- GENERAL SUPPORT -->
+        <article class="department-card">
+            <div class="department-icon">?</div>
+            <h3>General Support</h3>
+            <p>
+                Provides general guidance and helps students
+                identify the appropriate support channel.
+            </p>
+            <span class="department-status">● Active</span>
+        </article>
+
+    </div>
+
+</section>
 
                 <!-- ====================================
                      ALL COMPLAINTS

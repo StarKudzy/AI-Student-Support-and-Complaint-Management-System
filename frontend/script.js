@@ -1090,3 +1090,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 })();
+
+// ADMIN AND STAFF MENU
+
+const roleMenuToggle = document.getElementById("role-menu-toggle");
+const roleDropdown = document.getElementById("role-dropdown");
+
+if (roleMenuToggle && roleDropdown) {
+
+    roleMenuToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+
+        const isOpen = roleDropdown.classList.toggle("show");
+
+        roleMenuToggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest(".role-menu")) {
+            roleDropdown.classList.remove("show");
+            roleMenuToggle.setAttribute("aria-expanded", "false");
+        }
+    });
+}

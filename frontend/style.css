@@ -2680,3 +2680,63 @@ header {
         font-size: 14px;
     }
 }
+
+/* ADMIN AND STAFF MENU */
+
+.role-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-left: 12px;
+}
+
+.role-menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.role-menu-toggle span {
+    display: block;
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 3px;
+}
+
+.role-dropdown {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 165px;
+    background: #fff;
+    border: 1px solid #e5e9e5;
+    border-radius: 8px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.role-dropdown.show {
+    display: block;
+}
+
+.role-dropdown a {
+    display: block;
+    padding: 12px 15px;
+    color: #003b24;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.role-dropdown a:hover {
+    background: #f0f8e9;
+}
